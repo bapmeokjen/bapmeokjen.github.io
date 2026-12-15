@@ -1,5 +1,5 @@
 """밥먹젠 지도 데이터 갱신: 네이버 블로그 글 목록에서 조회수를 갱신하고 새 글을 추가합니다."""
-import json, os, re, sys, math, datetime, urllib.parse, urllib.request
+import json, os, re, sys, math, time, html, datetime, urllib.parse, urllib.request
 
 BLOG = "hunterz12"
 URL = "https://blog.naver.com/PostTitleListAsync.naver?blogId={b}&currentPage={p}&categoryNo=0&countPerPage=30"
@@ -40,6 +40,61 @@ def new_item(p):
     name = re.sub(r"^(제주시|제주|서귀포)\s+\S+동\s+|^(제주시|제주|서귀포)\s+", "", head).strip() or head
     return {"n": name, "a": "제주시", "c": "기타", "t": tail.strip() or t, "v": p["views"],
             "d": norm_date(p["date"]), "posts": [p["logNo"]], "new": True}
+
+POST = "https://blog.naver.com/PostView.naver?blogId={b}&logNo={n}&redirect=Dlog&widgetTypeCall=true&directAccess=false"
+
+def read_post(log_no):
+    """글 본문에서 '전체 평점'과 첨부한 장소(이름, 주소, 좌표)를 찾습니다."""
+    req = urllib.request.Request(POST.format(b=BLOG, n=log_no), headers={
+        "User-Agent": "Mozilla/5.0", "Referer": f"https://blog.naver.com/{BLOG}"})
+    raw = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+    return parse_post(raw)
+
+def parse_post(raw):
+    out = {}
+    text = html.unescape(re.sub(r"<[^>]+>", " ", raw))
+    text = re.sub(r"\s+", " ", text)
+    m = re.search(r"(?:전체\s*)?평점\s*[:：]?\s*\D{0,8}?(\d(?:\.\d{1,2})?)\s*/\s*5", text)
+    if m:
+        out["r"] = float(m.group(1))
+    for blob in re.findall(r"data-linkdata=(?:'|\")(\{.*?\})(?:'|\")", raw):
+        try:
+            d = json.loads(html.unescape(blob))
+        except Exception:
+            continue
+        lat, lng = d.get("latitude") or d.get("lat"), d.get("longitude") or d.get("lng")
+        if lat and lng:
+            out.update(lat=float(lat), lng=float(lng), addr=d.get("address", ""),
+                       pname=d.get("name", ""), src="naver")
+            break
+    return out
+
+def read_posts(items):
+    """아직 별점을 읽지 않은 글만 열어 봅니다."""
+    n = 0
+    for it in items:
+        if "r" in it or it.get("nor"):
+            continue
+        got = {}
+        for log_no in it["posts"]:
+            try:
+                got = read_post(log_no)
+            except Exception as e:
+                print("글 읽기 실패:", it["n"], e)
+                continue
+            if got:
+                break
+            time.sleep(0.5)
+        if "r" in got:
+            it["r"] = got["r"]; n += 1
+        else:
+            it["nor"] = True
+        if "lat" in got and it.get("src") != "naver":
+            for k in ("lat", "lng", "addr", "src"):
+                it[k] = got[k]
+            it.pop("geo", None)
+        time.sleep(0.5)
+    return n
 
 def geocode(items):
     """카카오 장소 검색으로 정확한 좌표를 찾습니다. 키가 없으면 건너뜁니다."""
@@ -97,10 +152,11 @@ def main(files=None):
             data["items"].append(new_item(p)); added += 1
         else:
             data["ignore"].append(p["logNo"])
+    rated = 0 if files else read_posts(data["items"])
     located = geocode(data["items"])
     data["updated"] = datetime.datetime.now(KST).strftime("%Y.%m.%d %H:%M")
     json.dump(data, open("data.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(f"글 {len(posts)}개 확인, 새 맛집 {added}곳 추가, 위치 {located}곳 확인")
+    print(f"글 {len(posts)}개 확인, 새 맛집 {added}곳 추가, 위치 {located}곳 확인, 별점 {rated}곳 확인")
 
 if __name__ == "__main__":
     main(sys.argv[1:] or None)

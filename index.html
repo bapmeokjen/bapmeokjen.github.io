@@ -63,6 +63,8 @@ header a{color:#fff;font-weight:700}
 .meta{color:var(--mute);font-size:14px}
 .chip{display:inline-block;background:light-dark(#fff1e2,#3a2a18);color:light-dark(#a34d00,#ffb26b);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
 .desc{font-size:17px}
+.chip.star{background:light-dark(#fff6cc,#3a3312);color:light-dark(#7a5b00,#ffd75e)}
+.st{color:light-dark(#a36b00,#ffd75e)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;font-weight:700;text-decoration:none;border:2px solid var(--acc)}
 .btn.main{background:var(--acc);color:#fff}
@@ -99,7 +101,8 @@ header a{color:#fff;font-weight:700}
   <div class="ad">광고 자리 · 애드센스나 애드핏 승인 후 연결</div>
   <div class="bar">
     <input id="q" type="search" placeholder="식당 이름이나 메뉴 검색 (예: 고기국수, 방어)" aria-label="검색">
-    <select id="sort" aria-label="정렬"><option value="v">인기순</option><option value="d">최신순</option></select>
+    <select id="rf" aria-label="별점"><option value="0">별점 전체</option><option value="4.5">⭐ 4.5 이상</option><option value="4">⭐ 4.0 이상</option></select>
+    <select id="sort" aria-label="정렬"><option value="v">인기순</option><option value="r">별점순</option><option value="d">최신순</option></select>
   </div>
   <div class="chips" id="regions"></div>
   <div class="chips" id="cats"></div>
@@ -193,15 +196,16 @@ function draw(){
 function filtered(){
   const q=document.getElementById('q').value.trim().toLowerCase();
   let r=D.filter(p=>(region==='전체'||p.g===region)&&(cat==='전체'||p.c===cat)&&(!q||(p.n+p.t+p.a+p.c).toLowerCase().includes(q)));
+  const rf=+document.getElementById('rf').value;if(rf)r=r.filter(p=>p.r>=rf);
   const s=document.getElementById('sort').value;
-  return r.sort((a,b)=>s==='v'?b.v-a.v:b.d.localeCompare(a.d));
+  return r.sort((a,b)=>s==='v'?b.v-a.v:s==='r'?(b.r||0)-(a.r||0)||b.v-a.v:b.d.localeCompare(a.d));
 }
 
 function detail(){
   const el=document.getElementById('detail'),p=D[sel];
   if(p==null){el.innerHTML=`<h2>어디서 먹젠?</h2><p class="desc">지도에서 귤색 핀을 누르거나 아래 목록에서 식당을 고르세요.</p><p class="meta">제주시내 ${D.filter(d=>d.g==='시내').length}곳 · 섬 전체 ${D.length}곳</p>`;return}
   const approx=(p.a==='제주시'||p.nw)&&!p.ex;
-  el.innerHTML=`<div><span class="chip">${esc(p.c)}</span></div><h2>${esc(p.n)}</h2><p class="meta">${esc(p.a)} · ${esc(RG[p.g])} · 조회 ${p.v.toLocaleString()} · ${esc(p.d)}</p><p class="desc">${esc(p.t)}</p>${p.ad?`<p class="meta">${esc(p.ad)}</p>`:''}${approx?'<p class="warn">새로 올라온 글이라 위치와 종류를 아직 정리하지 못해 제주시 중심에 임시로 표시했습니다.</p>':''}
+  el.innerHTML=`<div><span class="chip">${esc(p.c)}</span>${p.r?` <span class="chip star">⭐ ${p.r.toFixed(1)} / 5.0</span>`:''}</div><h2>${esc(p.n)}</h2><p class="meta">${esc(p.a)} · ${esc(RG[p.g])} · 조회 ${p.v.toLocaleString()} · ${esc(p.d)}</p><p class="desc">${esc(p.t)}</p>${p.ad?`<p class="meta">${esc(p.ad)}</p>`:''}${approx?'<p class="warn">새로 올라온 글이라 위치와 종류를 아직 정리하지 못해 제주시 중심에 임시로 표시했습니다.</p>':''}
   <div class="btns"><a class="btn main" href="https://blog.naver.com/hunterz12/${esc(p.p)}">블로그 후기 보기</a><a class="btn sub" href="https://www.agoda.com/ko-kr/search?textToSearch=${encodeURIComponent((p.g==='서귀포'?'서귀포':'제주')+' '+p.a.replace('·',' '))}">근처 숙소 보기</a><a class="btn sub" href="${p.pl?esc(p.pl):'https://map.kakao.com/link/search/'+encodeURIComponent(p.n)}">카카오맵 길찾기</a></div>
   <p class="small">숙소 제휴 링크는 연결 예정입니다.</p>`;
 }
@@ -209,7 +213,7 @@ function detail(){
 function list(){
   const r=filtered();
   document.getElementById('count').textContent=`${r.length}곳`;
-  document.getElementById('list').innerHTML=r.map(p=>`<li><button data-i="${p.i}" class="${sel===p.i?'on':''}"><span class="row"><strong>${esc(p.n)}</strong><span class="v">조회 ${p.v.toLocaleString()}</span></span><span class="meta">${esc(p.a)} · ${esc(p.c)}</span><span>${esc(p.t)}</span></button></li>`).join('');
+  document.getElementById('list').innerHTML=r.map(p=>`<li><button data-i="${p.i}" class="${sel===p.i?'on':''}"><span class="row"><strong>${esc(p.n)}</strong><span class="v">${p.r?`<b class="st">⭐ ${p.r.toFixed(1)}</b> · `:''}조회 ${p.v.toLocaleString()}</span></span><span class="meta">${esc(p.a)} · ${esc(p.c)}</span><span>${esc(p.t)}</span></button></li>`).join('');
   document.getElementById('sub').textContent=`도민이 직접 먹고 쓴 제주 맛집 ${D.length}곳`;
 }
 
@@ -231,9 +235,10 @@ document.getElementById('vIsl').onclick=()=>{view='isl';draw()};
 document.getElementById('vCity').onclick=()=>{view='city';draw()};
 document.getElementById('q').addEventListener('input',all);
 document.getElementById('sort').addEventListener('change',all);
+document.getElementById('rf').addEventListener('change',all);
 {const k=document.createElement('script');k.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KEY+'&autoload=false';k.onload=()=>{if(D.length)kinit();else window.__kready=1};document.head.appendChild(k)}
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
-  D=j.items.map((r,i)=>({i,n:r.n,a:r.a,c:r.c,t:r.t,v:r.v,d:r.d,p:r.posts[0],nw:!!r.new,ex:r.lat?[r.lat,r.lng]:null,ad:r.addr||'',pl:r.place||'',g:(A[r.a]||A['제주시'])[2]}));
+  D=j.items.map((r,i)=>({i,n:r.n,a:r.a,c:r.c,t:r.t,v:r.v,d:r.d,p:r.posts[0],nw:!!r.new,ex:r.lat?[r.lat,r.lng]:null,r:r.r||0,ad:r.addr||'',pl:r.place||'',g:(A[r.a]||A['제주시'])[2]}));
   CATS=['전체',...new Set(D.map(d=>d.c))];prep();all();if(window.__kready)kinit();
   document.getElementById('upd').textContent=`조회수는 블로그 기준으로 매일 자동 갱신됩니다 · 마지막 갱신 ${j.updated}`;
 }).catch(()=>{document.getElementById('detail').innerHTML='<h2>잠시 후 다시 열어 주세요</h2><p class="desc">맛집 목록을 불러오지 못했습니다.</p>'});
