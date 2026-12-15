@@ -107,7 +107,7 @@ header a{color:#fff;font-weight:700}
   <div class="ad">광고 자리 · 애드센스나 애드핏 승인 후 연결</div>
   <div class="bar">
     <input id="q" type="search" placeholder="식당 이름이나 메뉴 검색 (예: 고기국수, 방어)" aria-label="검색">
-    <select id="rf" aria-label="별점"><option value="0">별점 전체</option><option value="4.5">⭐ 4.5 이상</option><option value="4">⭐ 4.0 이상</option></select>
+    <select id="rf" aria-label="별점"><option value="">별점 전체</option><option value="4.5-9">⭐ 4.5 이상</option><option value="4-4.5">⭐ 4.0 ~ 4.4</option><option value="3.5-4">⭐ 3.5 ~ 3.9</option><option value="3-3.5">⭐ 3.0 ~ 3.4</option><option value="none">평가 전</option></select>
     <select id="sort" aria-label="정렬"><option value="v">인기순</option><option value="r">별점순</option><option value="d">최신순</option></select>
   </div>
   <div class="chips" id="regions"></div>
@@ -202,7 +202,7 @@ function draw(){
 function filtered(){
   const q=document.getElementById('q').value.trim().toLowerCase();
   let r=D.filter(p=>(region==='전체'||p.g===region)&&(cat==='전체'||p.c===cat)&&(!q||(p.n+p.t+p.a+p.c).toLowerCase().includes(q)));
-  const rf=+document.getElementById('rf').value;if(rf)r=r.filter(p=>p.r>=rf);
+  const rf=document.getElementById('rf').value;if(rf==='none')r=r.filter(p=>!p.r);else if(rf){const[lo,hi]=rf.split('-').map(Number);r=r.filter(p=>p.r>=lo&&p.r<hi)}
   const s=document.getElementById('sort').value;
   return r.sort((a,b)=>s==='v'?b.v-a.v:s==='r'?(b.r||0)-(a.r||0)||b.v-a.v:b.d.localeCompare(a.d));
 }
@@ -211,11 +211,11 @@ function detail(){
   const el=document.getElementById('detail'),p=D[sel];
   if(p==null){
     const rd=D.filter(d=>d.r),avg=rd.length?rd.reduce((a,d)=>a+d.r,0)/rd.length:0;
-    const B=[['4.5 이상',d=>d.r>=4.5,4.5],['4.0 ~ 4.4',d=>d.r>=4&&d.r<4.5,4],['3.5 ~ 3.9',d=>d.r>=3.5&&d.r<4],['3.0 ~ 3.4',d=>d.r>=3&&d.r<3.5],['평가 전',d=>!d.r]].map(([l,f,k])=>[l,D.filter(f).length,k]);
+    const B=[['4.5 이상',d=>d.r>=4.5,'4.5-9'],['4.0 ~ 4.4',d=>d.r>=4&&d.r<4.5,'4-4.5'],['3.5 ~ 3.9',d=>d.r>=3.5&&d.r<4,'3.5-4'],['3.0 ~ 3.4',d=>d.r>=3&&d.r<3.5,'3-3.5'],['평가 전',d=>!d.r,'none']].map(([l,f,k])=>[l,D.filter(f).length,k]);
     const mx=Math.max(1,...B.map(b=>b[1]));
     el.innerHTML=`<h2>어디서 먹젠?</h2><p class="desc">지도에서 귤색 핀을 누르거나 아래 목록에서 식당을 고르세요.</p><p class="meta">제주시내 ${D.filter(d=>d.g==='시내').length}곳 · 섬 전체 ${D.length}곳</p>
     <div class="rs"><div class="rsh"><b>밥먹젠 별점 분포</b><span>평균 ⭐ ${avg.toFixed(2)} · ${rd.length}곳 평가</span></div>
-    ${B.map(([l,n,k])=>`<button class="rb" ${k?`data-rf="${k}"`:'disabled'}><span class="rl">${l}</span><span class="rt"><i style="width:${n/mx*100}%"></i></span><span class="rn">${n}곳</span></button>`).join('')}</div>`;
+    ${B.map(([l,n,k])=>`<button class="rb" ${n?`data-rf="${k}"`:'disabled'}><span class="rl">${l}</span><span class="rt"><i style="width:${n/mx*100}%"></i></span><span class="rn">${n}곳</span></button>`).join('')}</div>`;
     el.querySelectorAll('.rb[data-rf]').forEach(b=>b.onclick=()=>{document.getElementById('rf').value=b.dataset.rf;all();document.getElementById('list').scrollIntoView({behavior:'smooth'})});
     return}
   const approx=(p.a==='제주시'||p.nw)&&!p.ex;
