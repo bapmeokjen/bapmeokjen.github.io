@@ -228,8 +228,8 @@ function detail(){
     const rd=D.filter(d=>d.r),avg=rd.length?rd.reduce((a,d)=>a+d.r,0)/rd.length:0;
     const B=[['4.8 이상',d=>d.r>=4.8,'4.8-9'],['4.4 ~ 4.7',d=>d.r>=4.4&&d.r<4.8,'4.4-4.8'],['4.0 ~ 4.3',d=>d.r>=4&&d.r<4.4,'4-4.4'],['3.5 ~ 3.9',d=>d.r>=3.5&&d.r<4,'3.5-4'],['3.0 ~ 3.4',d=>d.r>=3&&d.r<3.5,'3-3.5']].map(([l,f,k])=>[l,D.filter(f).length,k]);
     const mx=Math.max(1,D.length),cur=document.getElementById('rf').value;
-    el.innerHTML=`<div class="rs"><div class="rsh"><b>밥먹젠 별점 분포</b><span>평균 ⭐ ${avg.toFixed(2)}</span></div><button class="rb rall${cur?'':' act'}" data-rf=""><span class="rl">전체</span><span class="rt"><i style="width:100%"></i></span><span class="rn">${D.length}곳</span></button>
-    ${B.map(([l,n,k])=>`<button class="rb${cur===k?' act':''}" ${n?`data-rf="${k}"`:'disabled'}><span class="rl">${l}</span><span class="rt"><i style="width:${n/mx*100}%"></i></span><span class="rn">${n}곳</span></button>`).join('')}</div>`;
+    el.innerHTML=`<div class="rs"><div class="rsh"><b>밥먹젠 별점 분포</b><span>평균 ⭐ ${avg.toFixed(2)}</span></div><button class="rb rall${cur?'':' act'}" data-rf=""><span class="rl">전체</span><span class="rt"><i style="width:100%"></i></span><span class="rn">${D.length}</span></button>
+    ${B.map(([l,n,k])=>`<button class="rb${cur===k?' act':''}" ${n?`data-rf="${k}"`:'disabled'}><span class="rl">${l}</span><span class="rt"><i style="width:${n/mx*100}%"></i></span><span class="rn">${n}</span></button>`).join('')}</div>`;
     el.querySelectorAll('.rb[data-rf]').forEach(b=>b.onclick=()=>{const f=document.getElementById('rf');f.value=f.value===b.dataset.rf?'':b.dataset.rf;all();if(f.value)document.getElementById('list').scrollIntoView({behavior:'smooth'})});
     return}
   const approx=(p.a==='제주시'||p.nw)&&!p.ex;
