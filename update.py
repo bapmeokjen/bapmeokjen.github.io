@@ -1,4 +1,4 @@
-"""밥먹젠 지도 데이터 갱신: 네이버 블로그 글 목록에서 조회수를 갱신하고 새 글을 추가합니다."""
+"""밥먹젠 지도 데이터 갱신: 네이버 블로그 글 목록에서 조회수·별점·위치를 갱신하고 새 글을 추가합니다."""
 import json, os, re, sys, math, time, html, datetime, urllib.parse, urllib.request
 
 BLOG = "hunterz12"
