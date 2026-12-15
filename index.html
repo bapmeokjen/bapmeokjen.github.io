@@ -53,6 +53,10 @@ header a{color:#fff;font-weight:700}
 #kmap{display:none;width:100%;aspect-ratio:16/10}
 @media(max-width:600px){#kmap{aspect-ratio:4/3}}
 .kpin{width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45);cursor:pointer}
+.kpin.top{width:26px;height:26px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.kpin.top svg path{fill:#ffc21a;stroke:#fff;stroke-width:1.6;stroke-linejoin:round}
+.kpin.top.on{width:34px;height:34px}.kpin.top.on svg path{fill:#ffd400;stroke:#1c2226}
+#map .pin.top{fill:#ffc21a;stroke:#fff;stroke-linejoin:round}
 .kpin.on{width:22px;height:22px;background:#ffd400;border-color:#1c2226}
 .ktag{background:#1c2226;color:#fff;padding:3px 9px;border-radius:6px;font:700 13px/1.4 "Noto Sans KR",sans-serif;white-space:nowrap;margin-bottom:34px}
 .views button{border:0;border-radius:999px;padding:8px 14px;min-height:40px;background:rgba(255,255,255,.9);color:#1c2226;font-weight:700;cursor:pointer}
@@ -158,6 +162,8 @@ const NS='http://www.w3.org/2000/svg';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 let KM=null,OV=[],KV=null;
+const STAR='<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z"/></svg>';
+const starPts=(cx,cy,R)=>Array.from({length:10},(_,k)=>{const a=-Math.PI/2+k*Math.PI/5,r=k%2?R*.45:R;return (cx+r*Math.cos(a)).toFixed(2)+','+(cy+r*Math.sin(a)).toFixed(2)}).join(' ');
 const KEY='8df023602337dd65117a06bac2b3fcf2';
 const LL=(a,b)=>new kakao.maps.LatLng(a,b);
 function kview(){const b=new kakao.maps.LatLngBounds();if(view==='isl'){b.extend(LL(33.19,126.15));b.extend(LL(33.57,126.96))}else if(view==='sgp'){b.extend(LL(33.22,126.28));b.extend(LL(33.32,126.64))}else{b.extend(LL(33.465,126.465));b.extend(LL(33.52,126.585))}KM.setBounds(b,8,8,8,8);KV=view}
@@ -165,9 +171,9 @@ function kdraw(){
   if(KV!==view)kview();
   OV.forEach(o=>o.setMap(null));OV=[];
   filtered().forEach(p=>{
-    const d=document.createElement('div');d.className='kpin'+(sel===p.i?' on':'');d.title=p.n;
+    const d=document.createElement('div');d.className='kpin'+(sel===p.i?' on':'')+(p.r>=4.8?' top':'');d.title=p.n+(p.r>=4.8?' · ⭐ '+p.r.toFixed(1):'');if(p.r>=4.8)d.innerHTML=STAR;
     d.onclick=()=>pick(p.i,false);
-    const o=new kakao.maps.CustomOverlay({position:LL(p.lat,p.lng),content:d,yAnchor:.5,zIndex:sel===p.i?3:1});o.setMap(KM);OV.push(o);
+    const o=new kakao.maps.CustomOverlay({position:LL(p.lat,p.lng),content:d,yAnchor:.5,zIndex:sel===p.i?3:p.r>=4.8?2:1});o.setMap(KM);OV.push(o);
     if(sel===p.i){const t=document.createElement('div');t.className='ktag';t.textContent=p.n;const g=new kakao.maps.CustomOverlay({position:LL(p.lat,p.lng),content:t,yAnchor:1,zIndex:4});g.setMap(KM);OV.push(g)}
   });
   document.getElementById('vIsl').setAttribute('aria-pressed',view==='isl');
@@ -193,7 +199,7 @@ function draw(){
   let h=`<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="transparent"/><polygon class="isl" points="${pts}" style="stroke-width:${u*.25}"/>`;
   h+=`<polygon points="${X(126.533)},${Y(33.375)} ${X(126.523)},${Y(33.357)} ${X(126.543)},${Y(33.357)}" fill="#e6efe7" opacity=".8"/>`;
   places.forEach(p=>{if(view==='city'&&p[0]!=='제주시')return;if(view==='sgp'&&!['서귀포','중문','한라산'].includes(p[0]))return;h+=`<text class="pl" x="${X(p[2])}" y="${Y(p[1])}" text-anchor="middle" font-size="${u*2.6}" style="stroke-width:${u*.6}">${p[0]}</text>`});
-  shown.forEach(p=>{h+=`<circle class="pin${sel===p.i?' on':''}" data-i="${p.i}" cx="${X(p.lng)}" cy="${Y(p.lat)}" r="${u*(sel===p.i?1.6:1.05)}" style="stroke-width:${u*.3}"><title>${esc(p.n)}</title></circle>`});
+  shown.forEach(p=>{h+=p.r>=4.8?`<polygon class="pin top${sel===p.i?' on':''}" data-i="${p.i}" points="${starPts(X(p.lng),Y(p.lat),u*(sel===p.i?2.6:2))}" style="stroke-width:${u*.25}"><title>${esc(p.n)}</title></polygon>`:`<circle class="pin${sel===p.i?' on':''}" data-i="${p.i}" cx="${X(p.lng)}" cy="${Y(p.lat)}" r="${u*(sel===p.i?1.6:1.05)}" style="stroke-width:${u*.3}"><title>${esc(p.n)}</title></circle>`});
   const s=D[sel];
   if(s!=null&&shown.includes(s))h+=`<text class="tag" x="${X(s.lng)}" y="${Y(s.lat)-u*2.6}" text-anchor="middle" font-size="${u*3}" style="stroke-width:${u*.8}">${esc(s.n)}</text>`;
   svg.innerHTML=h;
