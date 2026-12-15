@@ -49,7 +49,12 @@ header a{color:#fff;font-weight:700}
 #map .pin{fill:var(--acc);stroke:#fff;cursor:pointer}
 #map .pin.on{fill:#ffd400;stroke:#1c2226}
 #map .tag{fill:#fff;font-weight:700;paint-order:stroke;stroke:#1c2226;stroke-width:4px;pointer-events:none}
-.views{position:absolute;top:10px;left:10px;display:flex;gap:6px}
+.views{position:absolute;top:10px;left:10px;display:flex;gap:6px;z-index:5}
+#kmap{display:none;width:100%;aspect-ratio:16/10}
+@media(max-width:600px){#kmap{aspect-ratio:4/3}}
+.kpin{width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45);cursor:pointer}
+.kpin.on{width:22px;height:22px;background:#ffd400;border-color:#1c2226}
+.ktag{background:#1c2226;color:#fff;padding:3px 9px;border-radius:6px;font:700 13px/1.4 "Noto Sans KR",sans-serif;white-space:nowrap;margin-bottom:34px}
 .views button{border:0;border-radius:999px;padding:8px 14px;min-height:40px;background:rgba(255,255,255,.9);color:#1c2226;font-weight:700;cursor:pointer}
 .views button[aria-pressed=true]{background:var(--acc);color:#fff}
 .note{color:#fff;opacity:.85;font-size:13px;margin:8px 2px 0}
@@ -68,6 +73,7 @@ header a{color:#fff;font-weight:700}
 <section class="top"><div class="wrap grid">
   <div>
     <div class="mapbox">
+      <div id="kmap" role="region" aria-label="제주 맛집 지도"></div>
       <svg id="map" role="img" aria-label="제주 맛집 위치 지도"></svg>
       <div class="views">
         <button id="vIsl" aria-pressed="false">섬 전체</button>
@@ -141,7 +147,34 @@ let view='city',sel=null,region='전체',cat='전체';
 const NS='http://www.w3.org/2000/svg';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+let KM=null,OV=[],KV=null;
+const KEY='8df023602337dd65117a06bac2b3fcf2';
+const LL=(a,b)=>new kakao.maps.LatLng(a,b);
+function kview(){if(view==='isl'){KM.setLevel(10);KM.setCenter(LL(33.37,126.56))}else{KM.setLevel(7);KM.setCenter(LL(33.495,126.52))}KV=view}
+function kdraw(){
+  if(KV!==view)kview();
+  OV.forEach(o=>o.setMap(null));OV=[];
+  filtered().forEach(p=>{
+    const d=document.createElement('div');d.className='kpin'+(sel===p.i?' on':'');d.title=p.n;
+    d.onclick=()=>pick(p.i,false);
+    const o=new kakao.maps.CustomOverlay({position:LL(p.lat,p.lng),content:d,yAnchor:.5,zIndex:sel===p.i?3:1});o.setMap(KM);OV.push(o);
+    if(sel===p.i){const t=document.createElement('div');t.className='ktag';t.textContent=p.n;const g=new kakao.maps.CustomOverlay({position:LL(p.lat,p.lng),content:t,yAnchor:1,zIndex:4});g.setMap(KM);OV.push(g)}
+  });
+  document.getElementById('vIsl').setAttribute('aria-pressed',view==='isl');
+  document.getElementById('vCity').setAttribute('aria-pressed',view==='city');
+}
+function kinit(){
+  if(!(window.kakao&&kakao.maps))return;
+  kakao.maps.load(()=>{
+    const el=document.getElementById('kmap');el.style.display='block';svg.style.display='none';
+    KM=new kakao.maps.Map(el,{center:LL(33.495,126.52),level:7});
+    KM.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);
+    document.querySelector('.note').textContent='핀 위치는 동네 단위 대략값입니다. 정확한 가게 위치로 곧 바꿉니다.';
+    draw();
+  });
+}
 function draw(){
+  if(KM){kdraw();return}
   const vb=VB[view],u=vb[2]/100;
   svg.setAttribute('viewBox',vb.join(' '));
   const pts=coast.map(c=>X(c[0]).toFixed(1)+','+Y(c[1]).toFixed(1)).join(' ');
@@ -169,7 +202,7 @@ function detail(){
   if(p==null){el.innerHTML=`<h2>어디서 먹젠?</h2><p class="desc">지도에서 귤색 핀을 누르거나 아래 목록에서 식당을 고르세요.</p><p class="meta">제주시내 ${D.filter(d=>d.g==='시내').length}곳 · 섬 전체 ${D.length}곳</p>`;return}
   const approx=p.a==='제주시'||p.nw;
   el.innerHTML=`<div><span class="chip">${esc(p.c)}</span></div><h2>${esc(p.n)}</h2><p class="meta">${esc(p.a)} · ${esc(RG[p.g])} · 조회 ${p.v.toLocaleString()} · ${esc(p.d)}</p><p class="desc">${esc(p.t)}</p>${approx?'<p class="warn">새로 올라온 글이라 위치와 종류를 아직 정리하지 못해 제주시 중심에 임시로 표시했습니다.</p>':''}
-  <div class="btns"><a class="btn main" href="https://blog.naver.com/hunterz12/${esc(p.p)}">블로그 후기 보기</a><a class="btn sub" href="https://www.agoda.com/ko-kr/search?textToSearch=${encodeURIComponent((p.g==='서귀포'?'서귀포':'제주')+' '+p.a.replace('·',' '))}">근처 숙소 보기</a></div>
+  <div class="btns"><a class="btn main" href="https://blog.naver.com/hunterz12/${esc(p.p)}">블로그 후기 보기</a><a class="btn sub" href="https://www.agoda.com/ko-kr/search?textToSearch=${encodeURIComponent((p.g==='서귀포'?'서귀포':'제주')+' '+p.a.replace('·',' '))}">근처 숙소 보기</a><a class="btn sub" href="https://map.kakao.com/link/search/${encodeURIComponent(p.n)}">카카오맵 길찾기</a></div>
   <p class="small">숙소 제휴 링크는 연결 예정입니다.</p>`;
 }
 
@@ -190,7 +223,7 @@ function all(){
   chips('cats',CATS.map(c=>[c,c]),cat,k=>{cat=k});
   draw();detail();list();
 }
-function pick(i,scroll){sel=i;const p=D[i];if(p.g!=='시내')view='isl';all();if(scroll)document.querySelector('.top').scrollIntoView({behavior:'smooth'})}
+function pick(i,scroll){sel=i;const p=D[i];if(p.g!=='시내')view='isl';all();if(KM)KM.panTo(LL(p.lat,p.lng));if(scroll)document.querySelector('.top').scrollIntoView({behavior:'smooth'})}
 
 svg.addEventListener('click',e=>{const c=e.target.closest('.pin');if(c)pick(+c.dataset.i,false)});
 document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i,true)});
@@ -198,9 +231,10 @@ document.getElementById('vIsl').onclick=()=>{view='isl';draw()};
 document.getElementById('vCity').onclick=()=>{view='city';draw()};
 document.getElementById('q').addEventListener('input',all);
 document.getElementById('sort').addEventListener('change',all);
+{const k=document.createElement('script');k.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KEY+'&autoload=false';k.onload=()=>{if(D.length)kinit();else window.__kready=1};document.head.appendChild(k)}
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=j.items.map((r,i)=>({i,n:r.n,a:r.a,c:r.c,t:r.t,v:r.v,d:r.d,p:r.posts[0],nw:!!r.new,g:(A[r.a]||A['제주시'])[2]}));
-  CATS=['전체',...new Set(D.map(d=>d.c))];prep();all();
+  CATS=['전체',...new Set(D.map(d=>d.c))];prep();all();if(window.__kready)kinit();
   document.getElementById('upd').textContent=`조회수는 블로그 기준으로 매일 자동 갱신됩니다 · 마지막 갱신 ${j.updated}`;
 }).catch(()=>{document.getElementById('detail').innerHTML='<h2>잠시 후 다시 열어 주세요</h2><p class="desc">맛집 목록을 불러오지 못했습니다.</p>'});
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
