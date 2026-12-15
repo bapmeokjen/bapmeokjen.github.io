@@ -31,10 +31,13 @@ header .wrap{padding-top:22px;padding-bottom:18px;display:flex;flex-wrap:wrap;ga
 header h1{font-size:clamp(32px,6vw,52px)}
 header h1 b{color:var(--acc);font-weight:400}
 header p{margin:4px 0 0;opacity:.9}
+.wx{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px}
+.wx .c{background:rgba(255,255,255,.14);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.wx b{font-weight:700}.wx .d{opacity:.85}
 header a{color:#fff;font-weight:700}
 </style>
 <header><div class="wrap">
-  <div><h1>밥먹젠 <b>제주</b> 맛집 지도</h1><p id="sub">도민이 직접 먹고 쓴 제주 맛집</p></div>
+  <div><h1>밥먹젠 <b>제주</b> 맛집 지도</h1><p id="sub">도민이 직접 먹고 쓴 제주 맛집</p><div id="wx" class="wx" hidden></div></div>
   <a href="https://blog.naver.com/hunterz12">밥먹젠 블로그 가기 →</a>
 </div></header>
 
@@ -260,6 +263,17 @@ document.getElementById('q').addEventListener('input',all);
 document.getElementById('sort').addEventListener('change',all);
 document.getElementById('rf').addEventListener('change',all);
 {const k=document.createElement('script');k.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KEY+'&autoload=false';k.onload=()=>{if(D.length)kinit();else window.__kready=1};document.head.appendChild(k)}
+{
+  const W=c=>c===0?['☀️','맑음']:c<=2?['🌤️','구름 조금']:c===3?['☁️','흐림']:c<=48?['🌫️','안개']:c<=57?['🌦️','이슬비']:c<=67?['🌧️','비']:c<=77?['🌨️','눈']:c<=82?['🌧️','소나기']:c<=86?['🌨️','눈']:['⛈️','뇌우'];
+  const P=[['제주시',33.4996,126.5312],['서귀포',33.2541,126.56]];
+  const u='https://api.open-meteo.com/v1/forecast?latitude='+P.map(p=>p[1])+'&longitude='+P.map(p=>p[2])+'&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=2';
+  fetch(u).then(r=>r.json()).then(j=>{
+    const a=Array.isArray(j)?j:[j],el=document.getElementById('wx');
+    el.innerHTML=a.map((w,i)=>{const n=W(w.current.weather_code),t=W(w.daily.weather_code[1]);
+      return `<span class="c"><b>${P[i][0]}</b> ${n[0]} ${Math.round(w.current.temperature_2m)}° ${n[1]} <span class="d">· 오늘 ${Math.round(w.daily.temperature_2m_min[0])}~${Math.round(w.daily.temperature_2m_max[0])}° · 내일 ${t[0]} ${Math.round(w.daily.temperature_2m_max[1])}° 비 ${w.daily.precipitation_probability_max[1]??0}%</span></span>`}).join('');
+    el.hidden=false;
+  }).catch(()=>{});
+}
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=j.items.map((r,i)=>({i,n:r.n,a:r.a,c:r.c,t:r.t,v:r.v,d:r.d,p:r.posts[0],nw:!!r.new,ex:r.lat?[r.lat,r.lng]:null,r:r.r||0,ad:r.addr||'',pl:r.place||'',g:(A[r.a]||A['제주시'])[2]}));
   CATS=['전체',...new Set(D.map(d=>d.c))];prep();all();if(window.__kready)kinit();
