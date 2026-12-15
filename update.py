@@ -19,7 +19,7 @@ def parse(text):
         g = lambda k: (re.search(rf'"{k}":"([^"]*)"', o) or [None, ""])[1]
         out.append({"logNo": m.group(1),
                     "title": urllib.parse.unquote_plus(g("title")).replace("&quot;", '"').replace("&#39;", "'"),
-                    "views": int(g("readCount").replace(",", "") or 0),
+                    "views": int(g("readCount").replace(",", "") or 0),  # 블로그 주인이 아니면 빈 값
                     "date": g("addDate")})
     total = re.search(r'"totalCount":"(\d+)"', text)
     return out, int(total.group(1)) if total else 0
@@ -59,7 +59,7 @@ def main(files=None):
     for it in data["items"]:
         known.update(it["posts"])
         vs = [by[n]["views"] for n in it["posts"] if n in by]
-        if vs:
+        if vs and all(vs):  # 조회수가 안 보이면(0) 기존 값을 그대로 둡니다
             it["v"] = sum(vs)
     added = 0
     for p in posts:
