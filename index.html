@@ -63,6 +63,12 @@ header a{color:#fff;font-weight:700}
 .meta{color:var(--mute);font-size:14px}
 .chip{display:inline-block;background:light-dark(#fff1e2,#3a2a18);color:light-dark(#a34d00,#ffb26b);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
 .desc{font-size:17px}
+.rs{margin-top:6px;display:flex;flex-direction:column;gap:6px}
+.rsh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:15px;margin-bottom:4px}.rsh span{color:var(--mute);font-size:14px}
+.rb{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em;align-items:center;gap:10px;background:none;border:0;padding:4px 0;text-align:left;font-size:14px;color:var(--ink);cursor:pointer;min-height:32px}
+.rb:disabled{cursor:default;opacity:.75}.rb:not(:disabled):hover .rl{text-decoration:underline}
+.rt{height:12px;border-radius:6px;background:light-dark(#f1e8da,#26333c);overflow:hidden}.rt i{display:block;height:100%;background:#ffc21a;border-radius:6px}
+.rb:last-child .rt i{background:var(--mute)}.rn{text-align:right;color:var(--mute)}
 .chip.star{background:light-dark(#fff6cc,#3a3312);color:light-dark(#7a5b00,#ffd75e)}
 .st{color:light-dark(#a36b00,#ffd75e)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
@@ -203,7 +209,15 @@ function filtered(){
 
 function detail(){
   const el=document.getElementById('detail'),p=D[sel];
-  if(p==null){el.innerHTML=`<h2>어디서 먹젠?</h2><p class="desc">지도에서 귤색 핀을 누르거나 아래 목록에서 식당을 고르세요.</p><p class="meta">제주시내 ${D.filter(d=>d.g==='시내').length}곳 · 섬 전체 ${D.length}곳</p>`;return}
+  if(p==null){
+    const rd=D.filter(d=>d.r),avg=rd.length?rd.reduce((a,d)=>a+d.r,0)/rd.length:0;
+    const B=[['4.5 이상',d=>d.r>=4.5,4.5],['4.0 ~ 4.4',d=>d.r>=4&&d.r<4.5,4],['3.5 ~ 3.9',d=>d.r>=3.5&&d.r<4],['3.0 ~ 3.4',d=>d.r>=3&&d.r<3.5],['3.0 미만',d=>d.r&&d.r<3],['평가 전',d=>!d.r]].map(([l,f,k])=>[l,D.filter(f).length,k]);
+    const mx=Math.max(1,...B.map(b=>b[1]));
+    el.innerHTML=`<h2>어디서 먹젠?</h2><p class="desc">지도에서 귤색 핀을 누르거나 아래 목록에서 식당을 고르세요.</p><p class="meta">제주시내 ${D.filter(d=>d.g==='시내').length}곳 · 섬 전체 ${D.length}곳</p>
+    <div class="rs"><div class="rsh"><b>밥먹젠 별점 분포</b><span>평균 ⭐ ${avg.toFixed(2)} · ${rd.length}곳 평가</span></div>
+    ${B.map(([l,n,k])=>`<button class="rb" ${k?`data-rf="${k}"`:'disabled'}><span class="rl">${l}</span><span class="rt"><i style="width:${n/mx*100}%"></i></span><span class="rn">${n}곳</span></button>`).join('')}</div>`;
+    el.querySelectorAll('.rb[data-rf]').forEach(b=>b.onclick=()=>{document.getElementById('rf').value=b.dataset.rf;all();document.getElementById('list').scrollIntoView({behavior:'smooth'})});
+    return}
   const approx=(p.a==='제주시'||p.nw)&&!p.ex;
   el.innerHTML=`<div><span class="chip">${esc(p.c)}</span>${p.r?` <span class="chip star">⭐ ${p.r.toFixed(1)} / 5.0</span>`:''}</div><h2>${esc(p.n)}</h2><p class="meta">${esc(p.a)} · ${esc(RG[p.g])} · 조회 ${p.v.toLocaleString()} · ${esc(p.d)}</p><p class="desc">${esc(p.t)}</p>${p.ad?`<p class="meta">${esc(p.ad)}</p>`:''}${approx?'<p class="warn">새로 올라온 글이라 위치와 종류를 아직 정리하지 못해 제주시 중심에 임시로 표시했습니다.</p>':''}
   <div class="btns"><a class="btn main" href="https://blog.naver.com/hunterz12/${esc(p.p)}">블로그 후기 보기</a><a class="btn sub" href="https://www.agoda.com/ko-kr/search?textToSearch=${encodeURIComponent((p.g==='서귀포'?'서귀포':'제주')+' '+p.a.replace('·',' '))}">근처 숙소 보기</a><a class="btn sub" href="${p.pl?esc(p.pl):'https://map.kakao.com/link/search/'+encodeURIComponent(p.n)}">카카오맵 길찾기</a></div>
