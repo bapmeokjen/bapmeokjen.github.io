@@ -69,7 +69,7 @@ header a{color:#fff;font-weight:700}
 .meta{color:var(--mute);font-size:14px}
 .chip{display:inline-block;background:light-dark(#fff1e2,#3a2a18);color:light-dark(#a34d00,#ffb26b);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
 .desc{font-size:17px}
-.rs{margin-top:6px;display:flex;flex-direction:column;gap:6px}
+.rs{margin-top:0;display:flex;flex-direction:column;gap:6px}
 .rsh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:15px;margin-bottom:4px}.rsh span{color:var(--mute);font-size:14px}
 .rb{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em;align-items:center;gap:10px;background:none;border:0;padding:4px 0;text-align:left;font-size:14px;color:var(--ink);cursor:pointer;min-height:32px}
 .rb:disabled{cursor:default;opacity:.75}.rb:not(:disabled):hover .rl{text-decoration:underline}
@@ -95,7 +95,7 @@ header a{color:#fff;font-weight:700}
         <button id="vSgp" aria-pressed="false">서귀포</button>
       </div>
     </div>
-    <p class="note">섬 모양과 핀 위치는 동네 단위 대략값입니다. 실제 주소를 받으면 정확한 위치로 바꿉니다.</p>
+    <p class="note">핀을 누르면 가게 정보가 보여요 · 빨간 원은 별점 4.8 이상</p>
   </div>
   <aside class="detail" id="detail" aria-live="polite"></aside>
 </div></section>
@@ -188,7 +188,7 @@ function kinit(){
     const el=document.getElementById('kmap');el.style.display='block';svg.style.display='none';
     KM=new kakao.maps.Map(el,{center:LL(33.495,126.52),level:7});
     KM.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);
-    document.querySelector('.note').textContent='핀 위치는 동네 단위 대략값입니다. 정확한 가게 위치로 곧 바꿉니다.';
+    document.querySelector('.note').textContent='핀을 누르면 가게 정보가 보여요 · 빨간 원은 별점 4.8 이상';
     draw();
   });
 }
@@ -224,8 +224,7 @@ function detail(){
     const rd=D.filter(d=>d.r),avg=rd.length?rd.reduce((a,d)=>a+d.r,0)/rd.length:0;
     const B=[['4.8 이상',d=>d.r>=4.8,'4.8-9'],['4.4 ~ 4.7',d=>d.r>=4.4&&d.r<4.8,'4.4-4.8'],['4.0 ~ 4.3',d=>d.r>=4&&d.r<4.4,'4-4.4'],['3.5 ~ 3.9',d=>d.r>=3.5&&d.r<4,'3.5-4'],['3.0 ~ 3.4',d=>d.r>=3&&d.r<3.5,'3-3.5']].map(([l,f,k])=>[l,D.filter(f).length,k]);
     const mx=Math.max(1,...B.map(b=>b[1]));
-    el.innerHTML=`<h2>어디서 먹젠?</h2><p class="desc">지도에서 귤색 핀을 누르거나 아래 목록에서 식당을 고르세요.</p><p class="meta">제주시내 ${D.filter(d=>d.g==='시내').length}곳 · 섬 전체 ${D.length}곳</p>
-    <div class="rs"><div class="rsh"><b>밥먹젠 별점 분포</b><span>평균 ⭐ ${avg.toFixed(2)} · ${rd.length}곳 평가</span></div>
+    el.innerHTML=`<div class="rs"><div class="rsh"><b>밥먹젠 별점 분포</b><span>평균 ⭐ ${avg.toFixed(2)} · ${rd.length}곳 평가</span></div>
     ${B.map(([l,n,k])=>`<button class="rb" ${n?`data-rf="${k}"`:'disabled'}><span class="rl">${l}</span><span class="rt"><i style="width:${n/mx*100}%"></i></span><span class="rn">${n}곳</span></button>`).join('')}</div>`;
     el.querySelectorAll('.rb[data-rf]').forEach(b=>b.onclick=()=>{document.getElementById('rf').value=b.dataset.rf;all();document.getElementById('list').scrollIntoView({behavior:'smooth'})});
     return}
