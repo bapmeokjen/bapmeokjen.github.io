@@ -68,7 +68,7 @@ header a{color:#fff;font-weight:700}
 .rb{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em;align-items:center;gap:10px;background:none;border:0;padding:4px 0;text-align:left;font-size:14px;color:var(--ink);cursor:pointer;min-height:32px}
 .rb:disabled{cursor:default;opacity:.75}.rb:not(:disabled):hover .rl{text-decoration:underline}
 .rt{height:12px;border-radius:6px;background:light-dark(#f1e8da,#26333c);overflow:hidden}.rt i{display:block;height:100%;background:#ffc21a;border-radius:6px}
-.rb:last-child .rt i{background:var(--mute)}.rn{text-align:right;color:var(--mute)}
+.rb:last-child .rt i{background:var(--mute)}.rb[data-rf="4.8-9"] .rt i{background:var(--acc)}.rb[data-rf="4.8-9"] .rl{font-weight:700}.rn{text-align:right;color:var(--mute)}
 .chip.star{background:light-dark(#fff6cc,#3a3312);color:light-dark(#7a5b00,#ffd75e)}
 .st{color:light-dark(#a36b00,#ffd75e)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
@@ -108,7 +108,7 @@ header a{color:#fff;font-weight:700}
   <div class="ad">광고 자리 · 애드센스나 애드핏 승인 후 연결</div>
   <div class="bar">
     <input id="q" type="search" placeholder="식당 이름이나 메뉴 검색 (예: 고기국수, 방어)" aria-label="검색">
-    <select id="rf" aria-label="별점"><option value="">별점 전체</option><option value="4.5-9">⭐ 4.5 이상</option><option value="4-4.5">⭐ 4.0 ~ 4.4</option><option value="3.5-4">⭐ 3.5 ~ 3.9</option><option value="3-3.5">⭐ 3.0 ~ 3.4</option><option value="none">평가 전</option></select>
+    <select id="rf" aria-label="별점"><option value="">별점 전체</option><option value="4.8-9">⭐ 4.8 이상</option><option value="4.4-4.8">⭐ 4.4 ~ 4.7</option><option value="4-4.4">⭐ 4.0 ~ 4.3</option><option value="3.5-4">⭐ 3.5 ~ 3.9</option><option value="3-3.5">⭐ 3.0 ~ 3.4</option><option value="none">평가 전</option></select>
     <select id="sort" aria-label="정렬"><option value="v">인기순</option><option value="r">별점순</option><option value="d">최신순</option></select>
   </div>
   <div class="chips" id="regions"></div>
@@ -214,7 +214,7 @@ function detail(){
   const el=document.getElementById('detail'),p=D[sel];
   if(p==null){
     const rd=D.filter(d=>d.r),avg=rd.length?rd.reduce((a,d)=>a+d.r,0)/rd.length:0;
-    const B=[['4.5 이상',d=>d.r>=4.5,'4.5-9'],['4.0 ~ 4.4',d=>d.r>=4&&d.r<4.5,'4-4.5'],['3.5 ~ 3.9',d=>d.r>=3.5&&d.r<4,'3.5-4'],['3.0 ~ 3.4',d=>d.r>=3&&d.r<3.5,'3-3.5'],['평가 전',d=>!d.r,'none']].map(([l,f,k])=>[l,D.filter(f).length,k]);
+    const B=[['4.8 이상',d=>d.r>=4.8,'4.8-9'],['4.4 ~ 4.7',d=>d.r>=4.4&&d.r<4.8,'4.4-4.8'],['4.0 ~ 4.3',d=>d.r>=4&&d.r<4.4,'4-4.4'],['3.5 ~ 3.9',d=>d.r>=3.5&&d.r<4,'3.5-4'],['3.0 ~ 3.4',d=>d.r>=3&&d.r<3.5,'3-3.5'],['평가 전',d=>!d.r,'none']].map(([l,f,k])=>[l,D.filter(f).length,k]);
     const mx=Math.max(1,...B.map(b=>b[1]));
     el.innerHTML=`<h2>어디서 먹젠?</h2><p class="desc">지도에서 귤색 핀을 누르거나 아래 목록에서 식당을 고르세요.</p><p class="meta">제주시내 ${D.filter(d=>d.g==='시내').length}곳 · 섬 전체 ${D.length}곳</p>
     <div class="rs"><div class="rsh"><b>밥먹젠 별점 분포</b><span>평균 ⭐ ${avg.toFixed(2)} · ${rd.length}곳 평가</span></div>
