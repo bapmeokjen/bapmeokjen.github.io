@@ -30,7 +30,13 @@ def norm_date(s):
         return f"{m[1]}.{int(m[2]):02d}.{int(m[3]):02d}"
     return datetime.datetime.now(KST).strftime("%Y.%m.%d")  # "20시간 전" 같은 최근 글
 
+def is_notice(title):
+    """공지·사이트 소개 글은 맛집이 아니므로 빼 둡니다."""
+    return "공지" in title or "지도" in title
+
 def is_jeju(title):
+    if is_notice(title):
+        return False
     return bool(re.match(r"\W*(제주|서귀포)", title)) or "밥먹젠" in title
 
 def new_item(p):
