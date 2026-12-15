@@ -86,6 +86,7 @@ header a{color:#fff;font-weight:700}
       <div class="views">
         <button id="vIsl" aria-pressed="true">섬 전체</button>
         <button id="vCity" aria-pressed="false">제주시내</button>
+        <button id="vSgp" aria-pressed="false">서귀포</button>
       </div>
     </div>
     <p class="note">섬 모양과 핀 위치는 동네 단위 대략값입니다. 실제 주소를 받으면 정확한 위치로 바꿉니다.</p>
@@ -149,7 +150,7 @@ const K=1000,CS=Math.cos(33.4*Math.PI/180);
 const X=g=>(g-126.12)*K*CS, Y=l=>(33.58-l)*K;
 const coast=[[126.163,33.293],[126.18,33.33],[126.215,33.37],[126.25,33.405],[126.3,33.44],[126.34,33.47],[126.4,33.49],[126.46,33.505],[126.52,33.52],[126.58,33.53],[126.64,33.545],[126.7,33.555],[126.76,33.56],[126.82,33.545],[126.87,33.52],[126.92,33.49],[126.945,33.46],[126.92,33.43],[126.87,33.37],[126.83,33.32],[126.76,33.29],[126.7,33.275],[126.63,33.255],[126.57,33.24],[126.5,33.235],[126.43,33.24],[126.37,33.235],[126.31,33.225],[126.26,33.205],[126.21,33.215],[126.175,33.25]];
 const places=[['제주시',33.53,126.52],['서귀포',33.228,126.56],['애월',33.48,126.33],['함덕',33.565,126.67],['성산',33.47,126.9],['중문',33.226,126.41],['한라산',33.365,126.533]];
-const VB={isl:[X(126.13),Y(33.585),X(126.96)-X(126.13),Y(33.18)-Y(33.585)],city:[X(126.425),Y(33.535),X(126.645)-X(126.425),Y(33.445)-Y(33.535)]};
+const VB={isl:[X(126.13),Y(33.585),X(126.96)-X(126.13),Y(33.18)-Y(33.585)],city:[X(126.425),Y(33.535),X(126.645)-X(126.425),Y(33.445)-Y(33.535)],sgp:[X(126.26),Y(33.34),X(126.66)-X(126.26),Y(33.2)-Y(33.34)]};
 
 const svg=document.getElementById('map');
 let view='isl',sel=null,region='전체',cat='전체';
@@ -159,7 +160,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let KM=null,OV=[],KV=null;
 const KEY='8df023602337dd65117a06bac2b3fcf2';
 const LL=(a,b)=>new kakao.maps.LatLng(a,b);
-function kview(){const b=new kakao.maps.LatLngBounds();if(view==='isl'){b.extend(LL(33.19,126.15));b.extend(LL(33.57,126.96))}else{b.extend(LL(33.465,126.465));b.extend(LL(33.52,126.585))}KM.setBounds(b,8,8,8,8);KV=view}
+function kview(){const b=new kakao.maps.LatLngBounds();if(view==='isl'){b.extend(LL(33.19,126.15));b.extend(LL(33.57,126.96))}else if(view==='sgp'){b.extend(LL(33.22,126.28));b.extend(LL(33.32,126.64))}else{b.extend(LL(33.465,126.465));b.extend(LL(33.52,126.585))}KM.setBounds(b,8,8,8,8);KV=view}
 function kdraw(){
   if(KV!==view)kview();
   OV.forEach(o=>o.setMap(null));OV=[];
@@ -171,6 +172,7 @@ function kdraw(){
   });
   document.getElementById('vIsl').setAttribute('aria-pressed',view==='isl');
   document.getElementById('vCity').setAttribute('aria-pressed',view==='city');
+  document.getElementById('vSgp').setAttribute('aria-pressed',view==='sgp');
 }
 function kinit(){
   if(!(window.kakao&&kakao.maps))return;
@@ -190,13 +192,14 @@ function draw(){
   const shown=filtered();
   let h=`<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="transparent"/><polygon class="isl" points="${pts}" style="stroke-width:${u*.25}"/>`;
   h+=`<polygon points="${X(126.533)},${Y(33.375)} ${X(126.523)},${Y(33.357)} ${X(126.543)},${Y(33.357)}" fill="#e6efe7" opacity=".8"/>`;
-  places.forEach(p=>{if(view==='city'&&p[0]!=='제주시')return;h+=`<text class="pl" x="${X(p[2])}" y="${Y(p[1])}" text-anchor="middle" font-size="${u*2.6}" style="stroke-width:${u*.6}">${p[0]}</text>`});
+  places.forEach(p=>{if(view==='city'&&p[0]!=='제주시')return;if(view==='sgp'&&!['서귀포','중문','한라산'].includes(p[0]))return;h+=`<text class="pl" x="${X(p[2])}" y="${Y(p[1])}" text-anchor="middle" font-size="${u*2.6}" style="stroke-width:${u*.6}">${p[0]}</text>`});
   shown.forEach(p=>{h+=`<circle class="pin${sel===p.i?' on':''}" data-i="${p.i}" cx="${X(p.lng)}" cy="${Y(p.lat)}" r="${u*(sel===p.i?1.6:1.05)}" style="stroke-width:${u*.3}"><title>${esc(p.n)}</title></circle>`});
   const s=D[sel];
   if(s!=null&&shown.includes(s))h+=`<text class="tag" x="${X(s.lng)}" y="${Y(s.lat)-u*2.6}" text-anchor="middle" font-size="${u*3}" style="stroke-width:${u*.8}">${esc(s.n)}</text>`;
   svg.innerHTML=h;
   document.getElementById('vIsl').setAttribute('aria-pressed',view==='isl');
   document.getElementById('vCity').setAttribute('aria-pressed',view==='city');
+  document.getElementById('vSgp').setAttribute('aria-pressed',view==='sgp');
 }
 
 function filtered(){
@@ -237,16 +240,17 @@ function chips(id,items,cur,set){
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.k);all()};
 }
 function all(){
-  chips('regions',Object.entries(RG),region,k=>{region=k;if(k!=='전체'&&k!=='시내')view='isl';else if(k==='시내')view='city'});
+  chips('regions',Object.entries(RG),region,k=>{region=k;if(k==='서귀포')view='sgp';else if(k!=='전체'&&k!=='시내')view='isl';else if(k==='시내')view='city'});
   chips('cats',CATS.map(c=>[c,c]),cat,k=>{cat=k});
   draw();detail();list();
 }
-function pick(i,scroll){sel=i;const p=D[i];if(p.g!=='시내')view='isl';all();if(KM)KM.panTo(LL(p.lat,p.lng));if(scroll)document.querySelector('.top').scrollIntoView({behavior:'smooth'})}
+function pick(i,scroll){sel=i;const p=D[i];if(p.g==='서귀포'){if(view!=='sgp')view='isl'}else if(p.g!=='시내')view='isl';all();if(KM)KM.panTo(LL(p.lat,p.lng));if(scroll)document.querySelector('.top').scrollIntoView({behavior:'smooth'})}
 
 svg.addEventListener('click',e=>{const c=e.target.closest('.pin');if(c)pick(+c.dataset.i,false)});
 document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i,true)});
 document.getElementById('vIsl').onclick=()=>{view='isl';draw()};
 document.getElementById('vCity').onclick=()=>{view='city';draw()};
+document.getElementById('vSgp').onclick=()=>{view='sgp';draw()};
 document.getElementById('q').addEventListener('input',all);
 document.getElementById('sort').addEventListener('change',all);
 document.getElementById('rf').addEventListener('change',all);
