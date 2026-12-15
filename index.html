@@ -150,7 +150,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let KM=null,OV=[],KV=null;
 const KEY='8df023602337dd65117a06bac2b3fcf2';
 const LL=(a,b)=>new kakao.maps.LatLng(a,b);
-function kview(){if(view==='isl'){KM.setLevel(10);KM.setCenter(LL(33.37,126.56))}else{KM.setLevel(7);KM.setCenter(LL(33.495,126.52))}KV=view}
+function kview(){if(view==='isl'){KM.setLevel(9);KM.setCenter(LL(33.37,126.56))}else{KM.setLevel(6);KM.setCenter(LL(33.493,126.515))}KV=view}
 function kdraw(){
   if(KV!==view)kview();
   OV.forEach(o=>o.setMap(null));OV=[];
