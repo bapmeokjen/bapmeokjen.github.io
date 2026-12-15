@@ -56,9 +56,11 @@ header a{color:#fff;font-weight:700}
 #kmap{display:none;width:100%;aspect-ratio:16/10}
 @media(max-width:600px){#kmap{aspect-ratio:4/3}}
 .kpin{width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45);cursor:pointer}
-.kpin.top{width:18px;height:18px;background:#e3262f}
-.kpin.top.on{width:24px;height:24px;background:#e3262f;border-color:#1c2226}
-#map .pin.top{fill:#e3262f}
+.kpin.top{width:34px;height:34px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.kpin.top svg{display:block}.kpin.top svg path{fill:#e3262f;stroke:#fff;stroke-width:1.8;stroke-linejoin:round}
+.kpin.top.on{width:44px;height:44px}.kpin.top.on svg path{stroke:#1c2226}
+#map .pin.top{fill:#e3262f;stroke:#fff;stroke-linejoin:round}
+.rb[data-rf="4.8-9"] .rt i{background:#e3262f!important}
 .kpin.on{width:22px;height:22px;background:#ffd400;border-color:#1c2226}
 .ktag{background:#1c2226;color:#fff;padding:3px 9px;border-radius:6px;font:700 13px/1.4 "Noto Sans KR",sans-serif;white-space:nowrap;margin-bottom:34px}
 .views button{border:0;border-radius:999px;padding:8px 14px;min-height:40px;background:rgba(255,255,255,.9);color:#1c2226;font-weight:700;cursor:pointer}
@@ -95,7 +97,7 @@ header a{color:#fff;font-weight:700}
         <button id="vSgp" aria-pressed="false">서귀포</button>
       </div>
     </div>
-    <p class="note">핀을 누르면 가게 정보가 보여요 · 빨간 원은 별점 4.8 이상</p>
+    <p class="note">핀을 누르면 가게 정보가 보여요 · 빨간 별은 별점 4.8 이상</p>
   </div>
   <aside class="detail" id="detail" aria-live="polite"></aside>
 </div></section>
@@ -173,7 +175,7 @@ function kdraw(){
   if(KV!==view)kview();
   OV.forEach(o=>o.setMap(null));OV=[];
   filtered().forEach(p=>{
-    const d=document.createElement('div');d.className='kpin'+(sel===p.i?' on':'')+(p.r>=4.8?' top':'');d.title=p.n+(p.r>=4.8?' · ⭐ '+p.r.toFixed(1):'');
+    const d=document.createElement('div');d.className='kpin'+(sel===p.i?' on':'')+(p.r>=4.8?' top':'');d.title=p.n+(p.r>=4.8?' · ⭐ '+p.r.toFixed(1):'');if(p.r>=4.8)d.innerHTML=STAR;
     d.onclick=()=>pick(p.i,false);
     const o=new kakao.maps.CustomOverlay({position:LL(p.lat,p.lng),content:d,yAnchor:.5,zIndex:sel===p.i?3:p.r>=4.8?2:1});o.setMap(KM);OV.push(o);
     if(sel===p.i){const t=document.createElement('div');t.className='ktag';t.textContent=p.n;const g=new kakao.maps.CustomOverlay({position:LL(p.lat,p.lng),content:t,yAnchor:1,zIndex:4});g.setMap(KM);OV.push(g)}
@@ -188,7 +190,7 @@ function kinit(){
     const el=document.getElementById('kmap');el.style.display='block';svg.style.display='none';
     KM=new kakao.maps.Map(el,{center:LL(33.495,126.52),level:7});
     KM.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);
-    document.querySelector('.note').textContent='핀을 누르면 가게 정보가 보여요 · 빨간 원은 별점 4.8 이상';
+    document.querySelector('.note').textContent='핀을 누르면 가게 정보가 보여요 · 빨간 별은 별점 4.8 이상';
     draw();
   });
 }
@@ -201,7 +203,7 @@ function draw(){
   let h=`<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="transparent"/><polygon class="isl" points="${pts}" style="stroke-width:${u*.25}"/>`;
   h+=`<polygon points="${X(126.533)},${Y(33.375)} ${X(126.523)},${Y(33.357)} ${X(126.543)},${Y(33.357)}" fill="#e6efe7" opacity=".8"/>`;
   places.forEach(p=>{if(view==='city'&&p[0]!=='제주시')return;if(view==='sgp'&&!['서귀포','중문','한라산'].includes(p[0]))return;h+=`<text class="pl" x="${X(p[2])}" y="${Y(p[1])}" text-anchor="middle" font-size="${u*2.6}" style="stroke-width:${u*.6}">${p[0]}</text>`});
-  shown.forEach(p=>{h+=`<circle class="pin${p.r>=4.8?' top':''}${sel===p.i?' on':''}" data-i="${p.i}" cx="${X(p.lng)}" cy="${Y(p.lat)}" r="${u*(sel===p.i?1.6:p.r>=4.8?1.35:1.05)}" style="stroke-width:${u*.3}"><title>${esc(p.n)}</title></circle>`});
+  shown.forEach(p=>{h+=p.r>=4.8?`<polygon class="pin top${sel===p.i?' on':''}" data-i="${p.i}" points="${starPts(X(p.lng),Y(p.lat),u*(sel===p.i?3.2:2.6))}" style="stroke-width:${u*.3}"><title>${esc(p.n)}</title></polygon>`:`<circle class="pin${sel===p.i?' on':''}" data-i="${p.i}" cx="${X(p.lng)}" cy="${Y(p.lat)}" r="${u*(sel===p.i?1.6:1.05)}" style="stroke-width:${u*.3}"><title>${esc(p.n)}</title></circle>`});
   const s=D[sel];
   if(s!=null&&shown.includes(s))h+=`<text class="tag" x="${X(s.lng)}" y="${Y(s.lat)-u*2.6}" text-anchor="middle" font-size="${u*3}" style="stroke-width:${u*.8}">${esc(s.n)}</text>`;
   svg.innerHTML=h;
