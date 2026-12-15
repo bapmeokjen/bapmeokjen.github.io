@@ -70,10 +70,11 @@ def parse_post(raw):
     return out
 
 def read_posts(items):
-    """아직 별점을 읽지 않은 글만 열어 봅니다."""
+    """별점이 없는 글은 매일, 모든 글은 일요일마다 다시 읽어 수정된 별점을 반영합니다."""
     n = 0
+    sunday = datetime.datetime.now(KST).weekday() == 6
     for it in items:
-        if "r" in it or it.get("nor"):
+        if "r" in it and not sunday:
             continue
         got = {}
         for log_no in it["posts"]:
@@ -86,7 +87,9 @@ def read_posts(items):
                 break
             time.sleep(0.5)
         if "r" in got:
-            it["r"] = got["r"]; n += 1
+            if it.get("r") != got["r"]:
+                n += 1
+            it["r"] = got["r"]; it.pop("nor", None)
         else:
             it["nor"] = True
         if "lat" in got and it.get("src") != "naver":
