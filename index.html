@@ -76,8 +76,8 @@ header a{color:#fff;font-weight:700}
       <div id="kmap" role="region" aria-label="제주 맛집 지도"></div>
       <svg id="map" role="img" aria-label="제주 맛집 위치 지도"></svg>
       <div class="views">
-        <button id="vIsl" aria-pressed="false">섬 전체</button>
-        <button id="vCity" aria-pressed="true">제주시내</button>
+        <button id="vIsl" aria-pressed="true">섬 전체</button>
+        <button id="vCity" aria-pressed="false">제주시내</button>
       </div>
     </div>
     <p class="note">섬 모양과 핀 위치는 동네 단위 대략값입니다. 실제 주소를 받으면 정확한 위치로 바꿉니다.</p>
@@ -143,7 +143,7 @@ const places=[['제주시',33.53,126.52],['서귀포',33.228,126.56],['애월',3
 const VB={isl:[X(126.13),Y(33.585),X(126.96)-X(126.13),Y(33.18)-Y(33.585)],city:[X(126.425),Y(33.535),X(126.645)-X(126.425),Y(33.445)-Y(33.535)]};
 
 const svg=document.getElementById('map');
-let view='city',sel=null,region='전체',cat='전체';
+let view='isl',sel=null,region='전체',cat='전체';
 const NS='http://www.w3.org/2000/svg';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
