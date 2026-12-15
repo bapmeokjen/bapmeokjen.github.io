@@ -211,7 +211,7 @@ function detail(){
   const el=document.getElementById('detail'),p=D[sel];
   if(p==null){
     const rd=D.filter(d=>d.r),avg=rd.length?rd.reduce((a,d)=>a+d.r,0)/rd.length:0;
-    const B=[['4.5 이상',d=>d.r>=4.5,4.5],['4.0 ~ 4.4',d=>d.r>=4&&d.r<4.5,4],['3.5 ~ 3.9',d=>d.r>=3.5&&d.r<4],['3.0 ~ 3.4',d=>d.r>=3&&d.r<3.5],['3.0 미만',d=>d.r&&d.r<3],['평가 전',d=>!d.r]].map(([l,f,k])=>[l,D.filter(f).length,k]);
+    const B=[['4.5 이상',d=>d.r>=4.5,4.5],['4.0 ~ 4.4',d=>d.r>=4&&d.r<4.5,4],['3.5 ~ 3.9',d=>d.r>=3.5&&d.r<4],['3.0 ~ 3.4',d=>d.r>=3&&d.r<3.5],['평가 전',d=>!d.r]].map(([l,f,k])=>[l,D.filter(f).length,k]);
     const mx=Math.max(1,...B.map(b=>b[1]));
     el.innerHTML=`<h2>어디서 먹젠?</h2><p class="desc">지도에서 귤색 핀을 누르거나 아래 목록에서 식당을 고르세요.</p><p class="meta">제주시내 ${D.filter(d=>d.g==='시내').length}곳 · 섬 전체 ${D.length}곳</p>
     <div class="rs"><div class="rsh"><b>밥먹젠 별점 분포</b><span>평균 ⭐ ${avg.toFixed(2)} · ${rd.length}곳 평가</span></div>
