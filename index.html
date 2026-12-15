@@ -77,6 +77,8 @@ header a{color:#fff;font-weight:700}
 .rb:disabled{cursor:default;opacity:.75}.rb:not(:disabled):hover .rl{text-decoration:underline}
 .rt{height:12px;border-radius:6px;background:light-dark(#f1e8da,#26333c);overflow:hidden}.rt i{display:block;height:100%;background:#ffc21a;border-radius:6px}
 .rb[data-rf="4.8-9"] .rt i{background:var(--acc)}.rb[data-rf="4.8-9"] .rl{font-weight:700}.rn{text-align:right;color:var(--mute)}
+.rb.act{background:light-dark(#fff1e2,#2a2218);border-radius:8px;padding-inline:6px;margin-inline:-6px}.rb.act .rl,.rb.act .rn{font-weight:700;color:var(--ink)}
+.rall .rt i{background:#1f6f9a}
 .chip.star{background:light-dark(#fff6cc,#3a3312);color:light-dark(#7a5b00,#ffd75e)}
 .st{color:light-dark(#a36b00,#ffd75e)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
@@ -225,10 +227,10 @@ function detail(){
   if(p==null){
     const rd=D.filter(d=>d.r),avg=rd.length?rd.reduce((a,d)=>a+d.r,0)/rd.length:0;
     const B=[['4.8 이상',d=>d.r>=4.8,'4.8-9'],['4.4 ~ 4.7',d=>d.r>=4.4&&d.r<4.8,'4.4-4.8'],['4.0 ~ 4.3',d=>d.r>=4&&d.r<4.4,'4-4.4'],['3.5 ~ 3.9',d=>d.r>=3.5&&d.r<4,'3.5-4'],['3.0 ~ 3.4',d=>d.r>=3&&d.r<3.5,'3-3.5']].map(([l,f,k])=>[l,D.filter(f).length,k]);
-    const mx=Math.max(1,...B.map(b=>b[1]));
-    el.innerHTML=`<div class="rs"><div class="rsh"><b>밥먹젠 별점 분포</b><span>평균 ⭐ ${avg.toFixed(2)} · ${rd.length}곳 평가</span></div>
-    ${B.map(([l,n,k])=>`<button class="rb" ${n?`data-rf="${k}"`:'disabled'}><span class="rl">${l}</span><span class="rt"><i style="width:${n/mx*100}%"></i></span><span class="rn">${n}곳</span></button>`).join('')}</div>`;
-    el.querySelectorAll('.rb[data-rf]').forEach(b=>b.onclick=()=>{document.getElementById('rf').value=b.dataset.rf;all();document.getElementById('list').scrollIntoView({behavior:'smooth'})});
+    const mx=Math.max(1,D.length),cur=document.getElementById('rf').value;
+    el.innerHTML=`<div class="rs"><div class="rsh"><b>밥먹젠 별점 분포</b><span>평균 ⭐ ${avg.toFixed(2)}</span></div><button class="rb rall${cur?'':' act'}" data-rf=""><span class="rl">전체</span><span class="rt"><i style="width:100%"></i></span><span class="rn">${D.length}곳</span></button>
+    ${B.map(([l,n,k])=>`<button class="rb${cur===k?' act':''}" ${n?`data-rf="${k}"`:'disabled'}><span class="rl">${l}</span><span class="rt"><i style="width:${n/mx*100}%"></i></span><span class="rn">${n}곳</span></button>`).join('')}</div>`;
+    el.querySelectorAll('.rb[data-rf]').forEach(b=>b.onclick=()=>{const f=document.getElementById('rf');f.value=f.value===b.dataset.rf?'':b.dataset.rf;all();if(f.value)document.getElementById('list').scrollIntoView({behavior:'smooth'})});
     return}
   const approx=(p.a==='제주시'||p.nw)&&!p.ex;
   el.innerHTML=`<div><span class="chip">${esc(p.c)}</span>${p.r?` <span class="chip star">⭐ ${p.r.toFixed(1)} / 5.0</span>`:''}</div><h2>${esc(p.n)}</h2><p class="meta">${esc(p.a)} · ${esc(RG[p.g])} · 조회 ${p.v.toLocaleString()} · ${esc(p.d)}</p><p class="desc">${esc(p.t)}</p>${p.ad?`<p class="meta">${esc(p.ad)}</p>`:''}${approx?'<p class="warn">새로 올라온 글이라 위치와 종류를 아직 정리하지 못해 제주시 중심에 임시로 표시했습니다.</p>':''}
