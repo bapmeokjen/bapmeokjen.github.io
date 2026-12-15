@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>밥먹젠 제주 맛집 지도</title>
+<meta name="claude:search" content="제주 맛집을 섬 지도 위 핀과 목록으로 보여 주는 웹앱 시제품입니다. 지역과 음식 종류로 거르고, 이름으로 검색하고, 인기순이나 최신순으로 정렬해 식당 카드를 볼 수 있습니다. 바다색 배경에 현무암빛 섬과 귤색 핀으로 그린 지도와, 광고 자리와 숙소 보기 버튼이 들어간 맛집 가이드 앱 형태입니다.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6f9a">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf3,#10171c);--ink:light-dark(#1c2226,#eef1ee);--mute:light-dark(#5e6a70,#a3aeb2);--sea:light-dark(#1f6f9a,#0c3550);--land:light-dark(#3f5a45,#2c4334);--acc:#ff7a00;--card:light-dark(#ffffff,#18222a);--line:light-dark(#eadfce,#26333c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sea);color:#fff}
+header .wrap{padding-top:22px;padding-bottom:18px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,6vw,52px)}
+header h1 b{color:var(--acc);font-weight:400}
+header p{margin:4px 0 0;opacity:.9}
+header a{color:#fff;font-weight:700}
+</style>
+<header><div class="wrap">
+  <div><h1>밥먹젠 <b>제주</b> 맛집 지도</h1><p id="sub">도민이 직접 먹고 쓴 제주 맛집</p></div>
+  <a href="https://blog.naver.com/hunterz12">밥먹젠 블로그 가기 →</a>
+</div></header>
+
+<style>
+.top{background:var(--sea);padding-bottom:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative;border-radius:14px;overflow:hidden;background:light-dark(#2a85b5,#0a2d44)}
+#map{display:block;width:100%;height:auto;aspect-ratio:16/10;touch-action:manipulation}
+#map .isl{fill:var(--land);stroke:light-dark(#e9f2ea,#5d7a66);stroke-width:1.5;stroke-linejoin:round}
+#map .pl{fill:light-dark(#e6efe7,#b7c9bb);font-weight:700;paint-order:stroke;stroke:var(--land);stroke-width:3px}
+#map .pin{fill:var(--acc);stroke:#fff;cursor:pointer}
+#map .pin.on{fill:#ffd400;stroke:#1c2226}
+#map .tag{fill:#fff;font-weight:700;paint-order:stroke;stroke:#1c2226;stroke-width:4px;pointer-events:none}
+.views{position:absolute;top:10px;left:10px;display:flex;gap:6px}
+.views button{border:0;border-radius:999px;padding:8px 14px;min-height:40px;background:rgba(255,255,255,.9);color:#1c2226;font-weight:700;cursor:pointer}
+.views button[aria-pressed=true]{background:var(--acc);color:#fff}
+.note{color:#fff;opacity:.85;font-size:13px;margin:8px 2px 0}
+.detail{background:var(--card);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.detail h2{font-size:30px}
+.meta{color:var(--mute);font-size:14px}
+.chip{display:inline-block;background:light-dark(#fff1e2,#3a2a18);color:light-dark(#a34d00,#ffb26b);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.desc{font-size:17px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;font-weight:700;text-decoration:none;border:2px solid var(--acc)}
+.btn.main{background:var(--acc);color:#fff}
+.btn.sub{color:var(--ink)}
+.small{font-size:13px;color:var(--mute)}
+.warn{font-size:13px;color:light-dark(#a34d00,#ffb26b)}
+</style>
+<section class="top"><div class="wrap grid">
+  <div>
+    <div class="mapbox">
+      <svg id="map" role="img" aria-label="제주 맛집 위치 지도"></svg>
+      <div class="views">
+        <button id="vIsl" aria-pressed="false">섬 전체</button>
+        <button id="vCity" aria-pressed="true">제주시내</button>
+      </div>
+    </div>
+    <p class="note">섬 모양과 핀 위치는 동네 단위 대략값입니다. 실제 주소를 받으면 정확한 위치로 바꿉니다.</p>
+  </div>
+  <aside class="detail" id="detail" aria-live="polite"></aside>
+</div></section>
+
+<style>
+.ad{border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--mute);font-size:13px;margin:16px 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 8px}
+.bar input{flex:1 1 220px;min-height:44px;font-size:16px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:var(--card)}
+.bar select{min-height:44px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{min-height:38px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#count{font-size:14px;color:var(--mute);margin:10px 0}
+</style>
+<main class="wrap">
+  <div class="ad">광고 자리 · 애드센스나 애드핏 승인 후 연결</div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="식당 이름이나 메뉴 검색 (예: 고기국수, 방어)" aria-label="검색">
+    <select id="sort" aria-label="정렬"><option value="v">인기순</option><option value="d">최신순</option></select>
+  </div>
+  <div class="chips" id="regions"></div>
+  <div class="chips" id="cats"></div>
+  <p id="count"></p>
+
+<style>
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;padding:0;margin:0;list-style:none}
+#list li button{width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:4px;height:100%}
+#list li button.on{border-color:var(--acc)}
+#list strong{font-size:18px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.v{font-size:13px;color:var(--mute);white-space:nowrap}
+footer{margin:28px 0 40px;font-size:13px;color:var(--mute)}
+</style>
+  <ul id="list"></ul>
+  <div class="ad">광고 자리 · 목록 하단</div>
+  <footer><span id="upd"></span><br>밥먹젠 블로그 후기를 바탕으로 만든 제주 맛집 지도입니다. 숙소 제휴 링크는 연결 예정입니다.</footer>
+</main>
+
+<script>
+{
+const A={
+'아라동':[33.476,126.546,'시내'],'이도이동':[33.497,126.537,'시내'],'이도동':[33.504,126.530,'시내'],'일도이동':[33.508,126.542,'시내'],
+'도남동':[33.491,126.524,'시내'],'연동':[33.487,126.493,'시내'],'노형동':[33.482,126.474,'시내'],'연북로':[33.489,126.512,'시내'],
+'오라동':[33.477,126.506,'시내'],'구남동':[33.494,126.543,'시내'],'건입동':[33.514,126.536,'시내'],'탑동':[33.516,126.521,'시내'],
+'동문시장':[33.512,126.527,'시내'],'용담·공항 근처':[33.511,126.503,'시내'],'월평동':[33.472,126.582,'시내'],'한라수목원 근처':[33.471,126.491,'시내'],'제주시':[33.499,126.519,'시내'],
+'외도동':[33.490,126.432,'서부'],'애월':[33.462,126.315,'서부'],'한림':[33.412,126.266,'서부'],
+'봉개동':[33.455,126.600,'동부'],'삼화지구':[33.518,126.586,'동부'],'회천동':[33.470,126.628,'동부'],'조천':[33.510,126.660,'동부'],'함덕':[33.543,126.670,'동부'],
+'중문':[33.250,126.412,'서귀포'],'안덕면':[33.305,126.316,'서귀포'],'서귀포 시내':[33.250,126.563,'서귀포'],'효돈':[33.275,126.617,'서귀포']};
+const RG={'전체':'전체','시내':'제주시내','동부':'제주 동쪽','서부':'제주 서쪽','서귀포':'서귀포·중문'};
+let D=[],CATS=[];
+
+// spread pins sharing a neighbourhood
+function prep(){const seen={};
+D.forEach(p=>{const k=A[p.a]?p.a:'제주시',j=seen[k]=(seen[k]||0)+1,b=A[k];const ang=j*2.4,rad=j===1?0:.0016*Math.sqrt(j);p.lat=b[0]+Math.sin(ang)*rad;p.lng=b[1]+Math.cos(ang)*rad*1.2})}
+
+const K=1000,CS=Math.cos(33.4*Math.PI/180);
+const X=g=>(g-126.12)*K*CS, Y=l=>(33.58-l)*K;
+const coast=[[126.163,33.293],[126.18,33.33],[126.215,33.37],[126.25,33.405],[126.3,33.44],[126.34,33.47],[126.4,33.49],[126.46,33.505],[126.52,33.52],[126.58,33.53],[126.64,33.545],[126.7,33.555],[126.76,33.56],[126.82,33.545],[126.87,33.52],[126.92,33.49],[126.945,33.46],[126.92,33.43],[126.87,33.37],[126.83,33.32],[126.76,33.29],[126.7,33.275],[126.63,33.255],[126.57,33.24],[126.5,33.235],[126.43,33.24],[126.37,33.235],[126.31,33.225],[126.26,33.205],[126.21,33.215],[126.175,33.25]];
+const places=[['제주시',33.53,126.52],['서귀포',33.228,126.56],['애월',33.48,126.33],['함덕',33.565,126.67],['성산',33.47,126.9],['중문',33.226,126.41],['한라산',33.365,126.533]];
+const VB={isl:[X(126.13),Y(33.585),X(126.96)-X(126.13),Y(33.18)-Y(33.585)],city:[X(126.425),Y(33.535),X(126.645)-X(126.425),Y(33.445)-Y(33.535)]};
+
+const svg=document.getElementById('map');
+let view='city',sel=null,region='전체',cat='전체';
+const NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function draw(){
+  const vb=VB[view],u=vb[2]/100;
+  svg.setAttribute('viewBox',vb.join(' '));
+  const pts=coast.map(c=>X(c[0]).toFixed(1)+','+Y(c[1]).toFixed(1)).join(' ');
+  const shown=filtered();
+  let h=`<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="transparent"/><polygon class="isl" points="${pts}" style="stroke-width:${u*.25}"/>`;
+  h+=`<polygon points="${X(126.533)},${Y(33.375)} ${X(126.523)},${Y(33.357)} ${X(126.543)},${Y(33.357)}" fill="#e6efe7" opacity=".8"/>`;
+  places.forEach(p=>{if(view==='city'&&p[0]!=='제주시')return;h+=`<text class="pl" x="${X(p[2])}" y="${Y(p[1])}" text-anchor="middle" font-size="${u*2.6}" style="stroke-width:${u*.6}">${p[0]}</text>`});
+  shown.forEach(p=>{h+=`<circle class="pin${sel===p.i?' on':''}" data-i="${p.i}" cx="${X(p.lng)}" cy="${Y(p.lat)}" r="${u*(sel===p.i?1.6:1.05)}" style="stroke-width:${u*.3}"><title>${esc(p.n)}</title></circle>`});
+  const s=D[sel];
+  if(s!=null&&shown.includes(s))h+=`<text class="tag" x="${X(s.lng)}" y="${Y(s.lat)-u*2.6}" text-anchor="middle" font-size="${u*3}" style="stroke-width:${u*.8}">${esc(s.n)}</text>`;
+  svg.innerHTML=h;
+  document.getElementById('vIsl').setAttribute('aria-pressed',view==='isl');
+  document.getElementById('vCity').setAttribute('aria-pressed',view==='city');
+}
+
+function filtered(){
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  let r=D.filter(p=>(region==='전체'||p.g===region)&&(cat==='전체'||p.c===cat)&&(!q||(p.n+p.t+p.a+p.c).toLowerCase().includes(q)));
+  const s=document.getElementById('sort').value;
+  return r.sort((a,b)=>s==='v'?b.v-a.v:b.d.localeCompare(a.d));
+}
+
+function detail(){
+  const el=document.getElementById('detail'),p=D[sel];
+  if(p==null){el.innerHTML=`<h2>어디서 먹젠?</h2><p class="desc">지도에서 귤색 핀을 누르거나 아래 목록에서 식당을 고르세요.</p><p class="meta">제주시내 ${D.filter(d=>d.g==='시내').length}곳 · 섬 전체 ${D.length}곳</p>`;return}
+  const approx=p.a==='제주시'||p.nw;
+  el.innerHTML=`<div><span class="chip">${esc(p.c)}</span></div><h2>${esc(p.n)}</h2><p class="meta">${esc(p.a)} · ${esc(RG[p.g])} · 조회 ${p.v.toLocaleString()} · ${esc(p.d)}</p><p class="desc">${esc(p.t)}</p>${approx?'<p class="warn">새로 올라온 글이라 위치와 종류를 아직 정리하지 못해 제주시 중심에 임시로 표시했습니다.</p>':''}
+  <div class="btns"><a class="btn main" href="https://blog.naver.com/hunterz12/${esc(p.p)}">블로그 후기 보기</a><a class="btn sub" href="https://www.agoda.com/ko-kr/search?textToSearch=${encodeURIComponent((p.g==='서귀포'?'서귀포':'제주')+' '+p.a.replace('·',' '))}">근처 숙소 보기</a></div>
+  <p class="small">숙소 제휴 링크는 연결 예정입니다.</p>`;
+}
+
+function list(){
+  const r=filtered();
+  document.getElementById('count').textContent=`${r.length}곳`;
+  document.getElementById('list').innerHTML=r.map(p=>`<li><button data-i="${p.i}" class="${sel===p.i?'on':''}"><span class="row"><strong>${esc(p.n)}</strong><span class="v">조회 ${p.v.toLocaleString()}</span></span><span class="meta">${esc(p.a)} · ${esc(p.c)}</span><span>${esc(p.t)}</span></button></li>`).join('');
+  document.getElementById('sub').textContent=`도민이 직접 먹고 쓴 제주 맛집 ${D.length}곳`;
+}
+
+function chips(id,items,cur,set){
+  const el=document.getElementById(id);
+  el.innerHTML=items.map(([k,l])=>`<button data-k="${esc(k)}" aria-pressed="${k===cur}">${esc(l)}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.k);all()};
+}
+function all(){
+  chips('regions',Object.entries(RG),region,k=>{region=k;if(k!=='전체'&&k!=='시내')view='isl';else if(k==='시내')view='city'});
+  chips('cats',CATS.map(c=>[c,c]),cat,k=>{cat=k});
+  draw();detail();list();
+}
+function pick(i,scroll){sel=i;const p=D[i];if(p.g!=='시내')view='isl';all();if(scroll)document.querySelector('.top').scrollIntoView({behavior:'smooth'})}
+
+svg.addEventListener('click',e=>{const c=e.target.closest('.pin');if(c)pick(+c.dataset.i,false)});
+document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i,true)});
+document.getElementById('vIsl').onclick=()=>{view='isl';draw()};
+document.getElementById('vCity').onclick=()=>{view='city';draw()};
+document.getElementById('q').addEventListener('input',all);
+document.getElementById('sort').addEventListener('change',all);
+fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+  D=j.items.map((r,i)=>({i,n:r.n,a:r.a,c:r.c,t:r.t,v:r.v,d:r.d,p:r.posts[0],nw:!!r.new,g:(A[r.a]||A['제주시'])[2]}));
+  CATS=['전체',...new Set(D.map(d=>d.c))];prep();all();
+  document.getElementById('upd').textContent=`조회수는 블로그 기준으로 매일 자동 갱신됩니다 · 마지막 갱신 ${j.updated}`;
+}).catch(()=>{document.getElementById('detail').innerHTML='<h2>잠시 후 다시 열어 주세요</h2><p class="desc">맛집 목록을 불러오지 못했습니다.</p>'});
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
