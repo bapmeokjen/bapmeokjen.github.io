@@ -70,9 +70,9 @@ def parse_post(raw):
     return out
 
 def read_posts(items):
-    """별점이 없는 글은 매일, 모든 글은 일요일마다 다시 읽어 수정된 별점을 반영합니다."""
+    """별점이 없는 글은 매일, 모든 글은 일요일과 직접 실행할 때 다시 읽어 수정된 별점을 반영합니다."""
     n = 0
-    sunday = datetime.datetime.now(KST).weekday() == 6
+    sunday = datetime.datetime.now(KST).weekday() == 6 or os.environ.get("FULL") == "1"  # 직접 실행하면 전체 다시 읽기
     for it in items:
         if "r" in it and not sunday:
             continue
