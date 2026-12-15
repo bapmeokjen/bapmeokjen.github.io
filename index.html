@@ -134,7 +134,7 @@ let D=[],CATS=[];
 
 // spread pins sharing a neighbourhood
 function prep(){const seen={};
-D.forEach(p=>{const k=A[p.a]?p.a:'제주시',j=seen[k]=(seen[k]||0)+1,b=A[k];const ang=j*2.4,rad=j===1?0:.0016*Math.sqrt(j);p.lat=b[0]+Math.sin(ang)*rad;p.lng=b[1]+Math.cos(ang)*rad*1.2})}
+D.forEach(p=>{if(p.ex){p.lat=p.ex[0];p.lng=p.ex[1];return}const k=A[p.a]?p.a:'제주시',j=seen[k]=(seen[k]||0)+1,b=A[k];const ang=j*2.4,rad=j===1?0:.0016*Math.sqrt(j);p.lat=b[0]+Math.sin(ang)*rad;p.lng=b[1]+Math.cos(ang)*rad*1.2})}
 
 const K=1000,CS=Math.cos(33.4*Math.PI/180);
 const X=g=>(g-126.12)*K*CS, Y=l=>(33.58-l)*K;
@@ -200,9 +200,9 @@ function filtered(){
 function detail(){
   const el=document.getElementById('detail'),p=D[sel];
   if(p==null){el.innerHTML=`<h2>어디서 먹젠?</h2><p class="desc">지도에서 귤색 핀을 누르거나 아래 목록에서 식당을 고르세요.</p><p class="meta">제주시내 ${D.filter(d=>d.g==='시내').length}곳 · 섬 전체 ${D.length}곳</p>`;return}
-  const approx=p.a==='제주시'||p.nw;
-  el.innerHTML=`<div><span class="chip">${esc(p.c)}</span></div><h2>${esc(p.n)}</h2><p class="meta">${esc(p.a)} · ${esc(RG[p.g])} · 조회 ${p.v.toLocaleString()} · ${esc(p.d)}</p><p class="desc">${esc(p.t)}</p>${approx?'<p class="warn">새로 올라온 글이라 위치와 종류를 아직 정리하지 못해 제주시 중심에 임시로 표시했습니다.</p>':''}
-  <div class="btns"><a class="btn main" href="https://blog.naver.com/hunterz12/${esc(p.p)}">블로그 후기 보기</a><a class="btn sub" href="https://www.agoda.com/ko-kr/search?textToSearch=${encodeURIComponent((p.g==='서귀포'?'서귀포':'제주')+' '+p.a.replace('·',' '))}">근처 숙소 보기</a><a class="btn sub" href="https://map.kakao.com/link/search/${encodeURIComponent(p.n)}">카카오맵 길찾기</a></div>
+  const approx=(p.a==='제주시'||p.nw)&&!p.ex;
+  el.innerHTML=`<div><span class="chip">${esc(p.c)}</span></div><h2>${esc(p.n)}</h2><p class="meta">${esc(p.a)} · ${esc(RG[p.g])} · 조회 ${p.v.toLocaleString()} · ${esc(p.d)}</p><p class="desc">${esc(p.t)}</p>${p.ad?`<p class="meta">${esc(p.ad)}</p>`:''}${approx?'<p class="warn">새로 올라온 글이라 위치와 종류를 아직 정리하지 못해 제주시 중심에 임시로 표시했습니다.</p>':''}
+  <div class="btns"><a class="btn main" href="https://blog.naver.com/hunterz12/${esc(p.p)}">블로그 후기 보기</a><a class="btn sub" href="https://www.agoda.com/ko-kr/search?textToSearch=${encodeURIComponent((p.g==='서귀포'?'서귀포':'제주')+' '+p.a.replace('·',' '))}">근처 숙소 보기</a><a class="btn sub" href="${p.pl?esc(p.pl):'https://map.kakao.com/link/search/'+encodeURIComponent(p.n)}">카카오맵 길찾기</a></div>
   <p class="small">숙소 제휴 링크는 연결 예정입니다.</p>`;
 }
 
@@ -233,7 +233,7 @@ document.getElementById('q').addEventListener('input',all);
 document.getElementById('sort').addEventListener('change',all);
 {const k=document.createElement('script');k.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KEY+'&autoload=false';k.onload=()=>{if(D.length)kinit();else window.__kready=1};document.head.appendChild(k)}
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
-  D=j.items.map((r,i)=>({i,n:r.n,a:r.a,c:r.c,t:r.t,v:r.v,d:r.d,p:r.posts[0],nw:!!r.new,g:(A[r.a]||A['제주시'])[2]}));
+  D=j.items.map((r,i)=>({i,n:r.n,a:r.a,c:r.c,t:r.t,v:r.v,d:r.d,p:r.posts[0],nw:!!r.new,ex:r.lat?[r.lat,r.lng]:null,ad:r.addr||'',pl:r.place||'',g:(A[r.a]||A['제주시'])[2]}));
   CATS=['전체',...new Set(D.map(d=>d.c))];prep();all();if(window.__kready)kinit();
   document.getElementById('upd').textContent=`조회수는 블로그 기준으로 매일 자동 갱신됩니다 · 마지막 갱신 ${j.updated}`;
 }).catch(()=>{document.getElementById('detail').innerHTML='<h2>잠시 후 다시 열어 주세요</h2><p class="desc">맛집 목록을 불러오지 못했습니다.</p>'});

@@ -1,5 +1,5 @@
 """밥먹젠 지도 데이터 갱신: 네이버 블로그 글 목록에서 조회수를 갱신하고 새 글을 추가합니다."""
-import json, re, sys, math, datetime, urllib.parse, urllib.request
+import json, os, re, sys, math, datetime, urllib.parse, urllib.request
 
 BLOG = "hunterz12"
 URL = "https://blog.naver.com/PostTitleListAsync.naver?blogId={b}&currentPage={p}&categoryNo=0&countPerPage=30"
@@ -41,6 +41,34 @@ def new_item(p):
     return {"n": name, "a": "제주시", "c": "기타", "t": tail.strip() or t, "v": p["views"],
             "d": norm_date(p["date"]), "posts": [p["logNo"]], "new": True}
 
+def geocode(items):
+    """카카오 장소 검색으로 정확한 좌표를 찾습니다. 키가 없으면 건너뜁니다."""
+    key = os.environ.get("KAKAO_REST_KEY")
+    if not key:
+        return 0
+    found = 0
+    for it in items:
+        if "lat" in it or it.get("geo") == "miss":
+            continue
+        q = re.sub(r"\(.*?\)", "", it["n"]).strip()
+        url = ("https://dapi.kakao.com/v2/local/search/keyword.json?size=1&rect=126.1,33.1,127.0,33.6&query="
+               + urllib.parse.quote(q))
+        try:
+            req = urllib.request.Request(url, headers={"Authorization": "KakaoAK " + key})
+            docs = json.load(urllib.request.urlopen(req, timeout=20)).get("documents", [])
+        except Exception as e:
+            print("위치 검색 실패:", q, e)
+            continue
+        if docs:
+            d = docs[0]
+            it.update(lat=float(d["y"]), lng=float(d["x"]),
+                      addr=d.get("road_address_name") or d.get("address_name", ""), place=d.get("place_url", ""))
+            found += 1
+        else:
+            it["geo"] = "miss"
+            print("위치를 찾지 못함:", q)
+    return found
+
 def main(files=None):
     data = json.load(open("data.json", encoding="utf-8"))
     posts = []
@@ -69,9 +97,10 @@ def main(files=None):
             data["items"].append(new_item(p)); added += 1
         else:
             data["ignore"].append(p["logNo"])
+    located = geocode(data["items"])
     data["updated"] = datetime.datetime.now(KST).strftime("%Y.%m.%d %H:%M")
     json.dump(data, open("data.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(f"글 {len(posts)}개 확인, 새 맛집 {added}곳 추가")
+    print(f"글 {len(posts)}개 확인, 새 맛집 {added}곳 추가, 위치 {located}곳 확인")
 
 if __name__ == "__main__":
     main(sys.argv[1:] or None)
