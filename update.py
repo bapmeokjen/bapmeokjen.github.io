@@ -96,6 +96,11 @@ def read_posts(items):
         time.sleep(0.5)
     return n
 
+# 이름만으로 잘 안 찾아지는 곳의 검색어
+QUERY = {"THE 88 그랜드하얏트": "그랜드하얏트 제주", "스타벅스 그랜드조선제주": "스타벅스 그랜드조선제주점",
+         "신화월드 비어가든": "제주신화월드", "본가 프리미엄 더본호텔점": "더본호텔 제주",
+         "빽다방 빵연구소 호텔더본점": "더본호텔 제주", "봉순이네흑돼지 신화월드본점": "봉순이네흑돼지"}
+
 def geocode(items):
     """카카오 장소 검색으로 정확한 좌표를 찾습니다. 키가 없으면 건너뜁니다."""
     key = os.environ.get("KAKAO_REST_KEY")
@@ -106,14 +111,24 @@ def geocode(items):
         if "lat" in it or it.get("geo") == "miss":
             continue
         q = re.sub(r"\(.*?\)", "", it["n"]).strip()
-        url = ("https://dapi.kakao.com/v2/local/search/keyword.json?size=1&rect=126.1,33.1,127.0,33.6&query="
-               + urllib.parse.quote(q))
-        try:
-            req = urllib.request.Request(url, headers={"Authorization": "KakaoAK " + key})
-            docs = json.load(urllib.request.urlopen(req, timeout=20)).get("documents", [])
-        except Exception as e:
-            print("위치 검색 실패:", q, e)
-            continue
+        first = q.split()[0]
+        tries = [QUERY.get(it["n"], q), re.sub(r"제주(\S+점)", r"제주 \1", q),
+                 f"{first} {it['a'].split()[0]}", first]
+        docs = []
+        for i, t in enumerate(dict.fromkeys(tries)):
+            url = ("https://dapi.kakao.com/v2/local/search/keyword.json?size=1&rect=126.1,33.1,127.0,33.6&query="
+                   + urllib.parse.quote(t))
+            try:
+                req = urllib.request.Request(url, headers={"Authorization": "KakaoAK " + key})
+                docs = json.load(urllib.request.urlopen(req, timeout=20)).get("documents", [])
+            except Exception as e:
+                print("위치 검색 실패:", t, e)
+                docs = []
+            # 짧은 검색어로 찾은 결과는 가게 이름이 맞을 때만 씁니다
+            if docs and t == first and first.lower() not in docs[0].get("place_name", "").lower():
+                docs = []
+            if docs:
+                break
         if docs:
             d = docs[0]
             it.update(lat=float(d["y"]), lng=float(d["x"]),

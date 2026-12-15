@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: "17 18 * * *"   # 매일 한국시간 새벽 3시 17분
   workflow_dispatch: {}       # Actions 화면에서 수동 실행 가능
+  push:
+    paths: [update.py]        # 갱신 프로그램을 고치면 바로 한 번 실행
 permissions:
   contents: write
 jobs:
