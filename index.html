@@ -329,11 +329,11 @@ const STAY={
   '서부':'https://shop.pinit.you/go/8ecfd58aff56',   // 여기어때 애월읍 숙소
   '서귀포':'https://shop.pinit.you/go/af1d6196d917'  // 여기어때 서귀포 숙소
 };
-// 가입 후 url만 바꾸고 aff를 true로 바꾸면 됩니다
+// 숙소: 여기어때 제주시 · 렌터카: 제주패스 · 투어: 클룩 '제주' 검색 결과 (핀잇)
 const TRIP=[
   {ic:'🏨',t:'제주 숙소',d:'호텔·펜션·독채, 맛집 근처로 골라 보기',c:'숙소 찾기',url:STAY['시내'],aff:true},
   {ic:'🚗',t:'제주 렌터카',d:'공항 인수·반납, 가격 비교해서 예약',c:'렌터카 비교',url:'https://shop.pinit.you/go/vh78QbUFmNws',aff:true},
-  {ic:'🎫',t:'투어·체험',d:'요트·승마·액티비티 티켓',c:'체험 보기',url:'https://www.myrealtrip.com/',aff:false}];
+  {ic:'🎫',t:'투어·체험',d:'요트·승마·액티비티 티켓',c:'체험 보기',url:'https://shop.pinit.you/go/aa2034ff3ae1',aff:true}];
 function trip(){
   document.getElementById('trip').innerHTML=TRIP.map(x=>`<a class="tc" href="${x.url}" target="_blank" rel="${x.aff?'sponsored noopener':'noopener'}"><span class="ti" aria-hidden="true">${x.ic}</span><span><b>${x.t}</b><small>${x.d}</small><em>${x.c} →</em></span></a>`).join('');
   document.getElementById('tripNote').textContent=TRIP.some(x=>x.aff)?'이 영역의 일부 링크는 제휴 링크로, 이를 통해 예약하면 밥먹젠이 일정 수수료를 받을 수 있습니다. 이용자의 결제 금액은 같습니다.':'';
