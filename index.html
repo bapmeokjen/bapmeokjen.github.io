@@ -103,6 +103,7 @@ header a{color:#fff;font-weight:700}
 .sh{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;align-items:start;padding:7px 6px;margin-inline:-6px;border-radius:8px;text-decoration:none;color:var(--ink)}
 .sh:hover{background:light-dark(#fff1e2,#2a2218)}.sh .dt{font-size:12px;font-weight:700;color:light-dark(#a34d00,#ffb26b);line-height:1.35;padding-top:2px}
 .sh b{display:block;font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sh small{display:block;color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.src{font-size:11.5px;color:var(--mute);margin:6px 0 0}.src a{color:inherit}
 .sh0{color:var(--mute);font-size:13.5px;line-height:1.6;margin:2px 0}
 </style>
 <section class="top"><div class="wrap grid">
@@ -245,7 +246,7 @@ function showsHTML(){
   const L=SH.filter(x=>x.to>=td).slice(0,5);
   const rows=L.length?L.map(x=>`<a class="sh" href="https://search.naver.com/search.naver?query=${encodeURIComponent(x.n+' '+x.v)}" target="_blank" rel="noopener"><span class="dt">${x.from<=td?'공연 중<br>~'+md(x.to):md(x.from)+(x.to!==x.from?'<br>~'+md(x.to):'')}</span><span><b>${esc(x.n)}</b><small>${esc(x.v)}${x.g?' · '+esc(x.g):''}</small></span></a>`).join('')
     :'<p class="sh0">제주아트센터·문예회관 등 제주 공연 일정을 곧 여기에서 보여 드릴게요.</p>';
-  return `<div class="shows"><div class="shh"><b>🎭 제주 공연 일정</b><span>${L.length?'가까운 순':'준비 중'}</span></div>${rows}</div>`;
+  return `<div class="shows"><div class="shh"><b>🎭 제주 공연 일정</b><span>${L.length?'가까운 순':'준비 중'}</span></div>${rows}${L.length?'<p class="src">출처: (재)예술경영지원센터 공연예술통합전산망(<a href="https://www.kopis.or.kr" target="_blank" rel="noopener">www.kopis.or.kr</a>)</p>':''}</div>`;
 }
 
 function detail(){
