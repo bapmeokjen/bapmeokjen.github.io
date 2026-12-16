@@ -2,7 +2,7 @@
 
 KOPIS_KEY(GitHub 저장소 Secrets, 2026-12-16 등록)가 없으면 아무것도 바꾸지 않고 끝납니다.
 """
-import datetime, json, os, sys, urllib.parse, urllib.request
+import datetime, json, os, sys, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
@@ -15,8 +15,13 @@ def fetch(key, st, ed, page, code):
     if code:
         p["signgucode"] = code  # 50 = 제주특별자치도
     q = urllib.parse.urlencode(p)
-    with urllib.request.urlopen(f"{API}?{q}", timeout=30) as r:
-        return r.read().decode("utf-8")
+    req = urllib.request.Request(f"{API}?{q}", headers={"User-Agent": "Mozilla/5.0 (bapmeokjen.github.io)"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.read().decode("utf-8")
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", "replace")[:400].replace(key, "***")
+        raise RuntimeError(f"HTTP {e.code} {body}")
 
 
 def dot(s):
