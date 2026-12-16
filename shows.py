@@ -7,12 +7,14 @@ import xml.etree.ElementTree as ET
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
 API = "http://www.kopis.or.kr/openApi/restful/pblprfr"
-DAYS = 45  # 오늘부터 며칠 뒤까지의 공연을 볼지
+DAYS = 30  # 오늘부터 며칠 뒤까지 (KOPIS는 시작일부터 최대 31일까지만 조회 가능)
 
 
-def fetch(key, st, ed, page):
-    q = urllib.parse.urlencode({"service": key, "stdate": st, "eddate": ed, "cpage": page,
-                                "rows": 100, "signgucode": "50"})  # 50 = 제주특별자치도
+def fetch(key, st, ed, page, code):
+    p = {"service": key, "stdate": st, "eddate": ed, "cpage": page, "rows": 100}
+    if code:
+        p["signgucode"] = code  # 50 = 제주특별자치도
+    q = urllib.parse.urlencode(p)
     with urllib.request.urlopen(f"{API}?{q}", timeout=30) as r:
         return r.read().decode("utf-8")
 
@@ -28,19 +30,28 @@ def main():
         return
     now = datetime.datetime.now(KST)
     st, ed = now.strftime("%Y%m%d"), (now + datetime.timedelta(days=DAYS)).strftime("%Y%m%d")
+    items = collect(key, st, ed, "50", 5)
+    if not items:  # 지역코드가 다르면 전국 목록에서 '제주'만 골라냅니다
+        print("지역코드 50으로 0건 — 전국 목록에서 제주만 고릅니다.")
+        items = collect(key, st, ed, "", 30)
+    if items:
+        save(items, now)
+    else:
+        print("받은 제주 공연이 없어 기존 shows.json을 그대로 둡니다.")
+
+
+def collect(key, st, ed, code, pages):
     items, seen = [], set()
-    for page in range(1, 6):
+    for page in range(1, pages + 1):
         try:
-            root = ET.fromstring(fetch(key, st, ed, page))
+            root = ET.fromstring(fetch(key, st, ed, page, code))
         except Exception as e:
             print("KOPIS 요청 실패:", e)
-            if page == 1:
-                return
             break
         rows = root.findall("db")
         for d in rows:
             g = lambda t: (d.findtext(t) or "").strip()
-            if g("mt20id") in seen or (g("area") and "제주" not in g("area")):
+            if g("mt20id") in seen or "제주" not in (g("area") + g("fcltynm")):
                 continue
             if g("prfstate") == "공연완료":
                 continue
@@ -50,8 +61,10 @@ def main():
                           "g": g("genrenm"), "s": g("prfstate"), "img": g("poster")})
         if len(rows) < 100:
             break
-    if not items and page == 1:
-        print("받은 공연이 없습니다. 키나 응답을 확인하세요.")
+    return items
+
+
+def save(items, now):
     # 곧 시작하는 순서, 오래 하는 상시 공연은 뒤로
     items.sort(key=lambda x: (x["from"] < now.strftime("%Y.%m.%d") and x["to"] > (now + datetime.timedelta(days=30)).strftime("%Y.%m.%d"), x["from"], x["to"]))
     out = {"updated": now.strftime("%Y.%m.%d %H:%M"), "items": items}
