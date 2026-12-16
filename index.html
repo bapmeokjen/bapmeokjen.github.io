@@ -166,9 +166,13 @@ button.btn{background:none;font:inherit;font-weight:700;cursor:pointer}
 #list strong{font-size:18px}
 .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .v{font-size:13px;color:var(--mute);white-space:nowrap}
+.pager{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:16px 0 4px}.pager span{color:var(--mute);padding:0 2px}
+.pager button{min-width:40px;min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.pager button[aria-current]{background:var(--acc);border-color:var(--acc);color:#fff}.pager button:disabled{opacity:.4;cursor:default}
 footer{margin:28px 0 40px;font-size:13px;color:var(--mute);line-height:1.9}footer a{color:inherit}
 </style>
   <ul id="list"></ul>
+  <nav class="pager" id="pager" aria-label="목록 쪽"></nav>
   <div class="ad">광고 자리 · 목록 하단</div>
   <footer><span id="upd"></span><br>밥먹젠 블로그 후기를 바탕으로 만든 제주 맛집 지도입니다.<br><a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="https://blog.naver.com/hunterz12">밥먹젠 블로그</a><br><span class="cr">© 2026 밥먹젠. 후기·별점·사진 및 사이트 구성의 무단 복제와 재배포를 금지합니다.</span></footer>
 </main>
@@ -306,9 +310,21 @@ function detail(){
   <p class="small">숙소 제휴 링크는 연결 예정입니다.</p>`;
 }
 
+let PG=0,LSIG='',LSEL=null;
+function perPage(){const L=document.getElementById('list'),c=(getComputedStyle(L).gridTemplateColumns||'').split(' ').filter(Boolean).length||1;return c===1?5:c*3}
 function list(){
-  const r=filtered();
-  document.getElementById('count').textContent=`${r.length}곳`;
+  const all_=filtered(),per=perPage(),pages=Math.max(1,Math.ceil(all_.length/per));
+  const sig=[region,cat,document.getElementById('q').value,document.getElementById('rf').value,document.getElementById('sort').value].join('|');
+  if(sig!==LSIG){PG=0;LSIG=sig}
+  if(sel!==LSEL){const k=all_.findIndex(p=>p.i===sel);if(k>=0)PG=Math.floor(k/per);LSEL=sel}
+  PG=Math.min(PG,pages-1);
+  const r=all_.slice(PG*per,PG*per+per);
+  document.getElementById('count').textContent=`${all_.length}곳${pages>1?` · ${PG+1} / ${pages}쪽`:''}`;
+  const pg=document.getElementById('pager');
+  if(pages<=1)pg.innerHTML='';else{
+    let b=`<button data-p="${PG-1}" ${PG?'':'disabled'} aria-label="이전 쪽">‹ 이전</button>`;
+    for(let k=0;k<pages;k++){if(pages>7&&k>0&&k<pages-1&&Math.abs(k-PG)>1){if(k===1||k===pages-2)b+='<span>…</span>';continue}b+=`<button data-p="${k}" ${k===PG?'aria-current="page"':''}>${k+1}</button>`}
+    pg.innerHTML=b+`<button data-p="${PG+1}" ${PG<pages-1?'':'disabled'} aria-label="다음 쪽">다음 ›</button>`}
   document.getElementById('list').innerHTML=r.map(p=>`<li><button data-i="${p.i}" class="${sel===p.i?'on':''}"><span class="row"><strong>${esc(p.n)}</strong><span class="v">${p.r?`<b class="st">⭐ ${p.r.toFixed(1)}</b> · `:''}조회 ${p.v.toLocaleString()}</span></span><span class="meta">${esc(p.a)} · ${esc(p.c)}</span><span>${esc(p.t)}</span></button></li>`).join('');
   document.getElementById('sub').textContent=`도민이 직접 먹고 쓴 제주 맛집 ${D.length}곳`;
 }
@@ -339,6 +355,8 @@ document.getElementById('list').addEventListener('click',e=>{const b=e.target.cl
 document.getElementById('vIsl').onclick=()=>{view='isl';draw()};
 document.getElementById('vCity').onclick=()=>{view='city';draw()};
 document.getElementById('vSgp').onclick=()=>{view='sgp';draw()};
+document.getElementById('pager').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b||b.disabled)return;PG=+b.dataset.p;list();document.getElementById('count').scrollIntoView({behavior:'smooth',block:'start'})});
+{let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(D.length)list()},200)})}
 document.getElementById('q').addEventListener('input',all);
 document.getElementById('sort').addEventListener('change',all);
 document.getElementById('rf').addEventListener('change',all);
