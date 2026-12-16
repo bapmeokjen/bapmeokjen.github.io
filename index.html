@@ -98,6 +98,13 @@ header a{color:#fff;font-weight:700}
 .btn.sub{color:var(--ink)}
 .small{font-size:13px;color:var(--mute)}
 .warn{font-size:13px;color:light-dark(#a34d00,#ffb26b)}
+.picks{margin-top:14px}.pkh{display:flex;justify-content:space-between;align-items:baseline;color:#fff;margin:0 2px 8px}.pkh b{font-size:16px}.pkh span{font-size:13px;opacity:.8}
+.pkg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:600px){.pkg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pk{background:var(--card);border:0;border-radius:12px;padding:12px;text-align:left;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:3px;min-height:44px;border-top:4px solid #e3262f}
+.pk:hover,.pk.on{outline:2px solid #ffd400}.pk .ps{color:#e3262f;font-weight:800;font-size:13px}.pk b{font-size:15.5px;line-height:1.3}.pk small{color:var(--mute);font-size:12.5px}
+.pk span.pt{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nw{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;color:#fff;font-size:13px}.nw b{margin-right:2px}
+.nw button{border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;padding:6px 12px;font-size:13px;cursor:pointer;min-height:32px}.nw button:hover{background:rgba(255,255,255,.26)}
 .shows{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-height:0}
 .shh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.shh span{color:var(--mute);font-size:13px}
 .sh{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;align-items:start;padding:7px 6px;margin-inline:-6px;border-radius:8px;text-decoration:none;color:var(--ink)}
@@ -118,6 +125,7 @@ header a{color:#fff;font-weight:700}
       </div>
     </div>
     <p class="note">핀을 누르면 가게 정보가 보여요 · 빨간 별은 별점 4.8 이상</p>
+    <div id="picks"></div>
   </div>
   <aside class="detail" id="detail" aria-live="polite"></aside>
 </div></section>
@@ -280,14 +288,22 @@ function chips(id,items,cur,set){
   el.innerHTML=items.map(([k,l])=>`<button data-k="${esc(k)}" aria-pressed="${k===cur}">${esc(l)}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.k);all()};
 }
+function picks(){
+  const T=D.filter(p=>p.r>=4.8).sort((a,b)=>b.r-a.r||b.v-a.v);
+  const N=[...D].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,4);
+  document.getElementById('picks').innerHTML=(T.length?`<div class="picks"><div class="pkh"><b>❤️ 밥먹젠이 꼽은 곳</b><span>별점 4.8 이상 ${T.length}곳</span></div><div class="pkg">${T.map(p=>`<button class="pk${sel===p.i?' on':''}" data-i="${p.i}"><span class="ps">★ ${p.r.toFixed(1)}</span><b>${esc(p.n)}</b><small>${esc(p.a)} · ${esc(p.c)}</small><span class="pt">${esc(p.t)}</span></button>`).join('')}</div></div>`:'')
+   +`<div class="nw"><b>🆕 최근 후기</b>${N.map(p=>`<button data-i="${p.i}">${esc(p.n)}</button>`).join('')}</div>`;
+}
+
 function all(){
   chips('regions',Object.entries(RG),region,k=>{region=k;if(k==='서귀포')view='sgp';else if(k!=='전체'&&k!=='시내')view='isl';else if(k==='시내')view='city'});
   chips('cats',CATS.map(c=>[c,c]),cat,k=>{cat=k});
-  draw();detail();list();
+  draw();detail();list();picks();
 }
 function pick(i,scroll){sel=i;const p=D[i];if(p.g==='서귀포'){if(view!=='sgp')view='isl'}else if(p.g!=='시내')view='isl';all();if(KM)KM.panTo(LL(p.lat,p.lng));if(scroll)document.querySelector('.top').scrollIntoView({behavior:'smooth'})}
 
 svg.addEventListener('click',e=>{const c=e.target.closest('.pin');if(c)pick(+c.dataset.i,false)});
+document.getElementById('picks').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){pick(+b.dataset.i,false);if(innerWidth<=820)document.getElementById('detail').scrollIntoView({behavior:'smooth',block:'start'})}});
 document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i,true)});
 document.getElementById('vIsl').onclick=()=>{view='isl';draw()};
 document.getElementById('vCity').onclick=()=>{view='city';draw()};
