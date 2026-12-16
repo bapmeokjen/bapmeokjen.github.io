@@ -22,6 +22,7 @@ jobs:
       - run: python shows.py
         env:
           KOPIS_KEY: ${{ secrets.KOPIS_KEY }}
+          KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
       - name: 바뀐 내용 저장
         run: |
           git config user.name "bapmeokjen-bot"

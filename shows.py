@@ -69,10 +69,48 @@ def collect(key, st, ed, code, pages):
     return items
 
 
+# 지도에 네모로 표시할 공연장 (이름, 카카오 검색어)
+VENUES = [("제주아트센터", "제주아트센터"), ("서귀포예술의전당", "서귀포예술의전당")]
+
+
+def geocode_venues(old):
+    key = os.environ.get("KAKAO_REST_KEY", "").strip()
+    prev = {v["n"]: v for v in old}
+    out = []
+    for name, q in VENUES:
+        v = prev.get(name)
+        if key and not (v and v.get("lat")):
+            try:
+                req = urllib.request.Request(
+                    "https://dapi.kakao.com/v2/local/search/keyword.json?" + urllib.parse.urlencode(
+                        {"query": q, "rect": "126.1,33.1,127.0,33.6"}),
+                    headers={"Authorization": f"KakaoAK {key}"})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    docs = json.load(r).get("documents", [])
+                if docs:
+                    d = docs[0]
+                    v = {"n": name, "lat": float(d["y"]), "lng": float(d["x"]),
+                         "addr": d.get("road_address_name") or d.get("address_name", ""),
+                         "place": d.get("place_url", "")}
+                    print("공연장 위치:", name, v["addr"])
+            except Exception as e:
+                print("공연장 위치 검색 실패:", name, e)
+        if v:
+            out.append(v)
+    return out
+
+
+def old_venues():
+    try:
+        return json.load(open("shows.json", encoding="utf-8")).get("venues", [])
+    except Exception:
+        return []
+
+
 def save(items, now):
     # 곧 시작하는 순서, 오래 하는 상시 공연은 뒤로
     items.sort(key=lambda x: (x["from"] < now.strftime("%Y.%m.%d") and x["to"] > (now + datetime.timedelta(days=30)).strftime("%Y.%m.%d"), x["from"], x["to"]))
-    out = {"updated": now.strftime("%Y.%m.%d %H:%M"), "items": items}
+    out = {"updated": now.strftime("%Y.%m.%d %H:%M"), "venues": geocode_venues(old_venues()), "items": items}
     json.dump(out, open("shows.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"제주 공연 {len(items)}건 저장")
 

@@ -72,6 +72,13 @@ header a{color:#fff;font-weight:700}
 .kpin.top.on{width:44px;height:44px}.kpin.top.on svg path{stroke:#1c2226}
 #map .pin.top{fill:#e3262f;stroke:#fff;stroke-linejoin:round}
 .rb[data-rf="4.8-9"] .rt i{background:#e3262f!important}
+.kven{width:26px;height:26px;border-radius:6px;background:#6b3fd4;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);cursor:pointer;display:grid;place-items:center;font-size:14px;line-height:1}
+.kven.on{width:34px;height:34px;border-color:#ffd400;font-size:18px}
+#map .ven{fill:#6b3fd4;stroke:#fff;cursor:pointer}#map .ven.on{stroke:#ffd400}
+.chip.vc{background:light-dark(#efe8ff,#2c2246);color:light-dark(#5a32c0,#c7b3ff)}
+.vh{font-size:15px;margin:6px 0 2px}.vl{display:flex;flex-direction:column;gap:2px}
+.vr{display:flex;justify-content:space-between;gap:10px;align-items:center;background:none;border:0;padding:7px 6px;margin-inline:-6px;border-radius:8px;color:var(--ink);text-align:left;cursor:pointer;font-size:14px;min-height:36px;text-decoration:none}
+.vr:hover{background:light-dark(#fff1e2,#2a2218)}.vr small{color:var(--mute);white-space:nowrap}.vr b{font-weight:700}
 .kpin.on{width:22px;height:22px;background:#ffd400;border-color:#1c2226}
 .ktag{background:#1c2226;color:#fff;padding:3px 9px;border-radius:6px;font:700 13px/1.4 "Noto Sans KR",sans-serif;white-space:nowrap;margin-bottom:34px}
 .views button{border:0;border-radius:999px;padding:8px 14px;min-height:40px;background:rgba(255,255,255,.9);color:#1c2226;font-weight:700;cursor:pointer}
@@ -94,6 +101,7 @@ header a{color:#fff;font-weight:700}
 .st{color:light-dark(#a36b00,#ffd75e)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;font-weight:700;text-decoration:none;border:2px solid var(--acc)}
+button.btn{background:none;font:inherit;font-weight:700;cursor:pointer}
 .btn.main{background:var(--acc);color:#fff}
 .btn.sub{color:var(--ink)}
 .small{font-size:13px;color:var(--mute)}
@@ -124,7 +132,7 @@ header a{color:#fff;font-weight:700}
         <button id="vSgp" aria-pressed="false">서귀포</button>
       </div>
     </div>
-    <p class="note">핀을 누르면 가게 정보가 보여요 · 빨간 별은 별점 4.8 이상</p>
+    <p class="note">핀을 누르면 가게 정보가 보여요 · 빨간 별은 별점 4.8 이상 · 🎭 보라 네모는 공연장</p>
     <div id="picks"></div>
   </div>
   <aside class="detail" id="detail" aria-live="polite"></aside>
@@ -176,7 +184,7 @@ const A={
 '봉개동':[33.455,126.600,'동부'],'삼화지구':[33.518,126.586,'동부'],'회천동':[33.470,126.628,'동부'],'조천':[33.510,126.660,'동부'],'함덕':[33.543,126.670,'동부'],
 '중문':[33.250,126.412,'서귀포'],'안덕면':[33.305,126.316,'서귀포'],'서귀포 시내':[33.250,126.563,'서귀포'],'효돈':[33.275,126.617,'서귀포']};
 const RG={'전체':'전체','시내':'제주시내','동부':'제주 동쪽','서부':'제주 서쪽','서귀포':'서귀포·중문'};
-let D=[],CATS=[],SH=[];
+let D=[],CATS=[],SH=[],VEN=[],selV=null;
 
 // spread pins sharing a neighbourhood
 function prep(){const seen={};
@@ -208,6 +216,11 @@ function kdraw(){
     const o=new kakao.maps.CustomOverlay({position:LL(p.lat,p.lng),content:d,yAnchor:.5,zIndex:sel===p.i?3:p.r>=4.8?2:1});o.setMap(KM);OV.push(o);
     if(sel===p.i){const t=document.createElement('div');t.className='ktag';t.textContent=p.n;const g=new kakao.maps.CustomOverlay({position:LL(p.lat,p.lng),content:t,yAnchor:1,zIndex:4});g.setMap(KM);OV.push(g)}
   });
+  VEN.forEach((v,k)=>{
+    const d=document.createElement('div');d.className='kven'+(selV===k?' on':'');d.title=v.n+' (공연장)';d.textContent='🎭';d.onclick=()=>pickV(k);
+    const o=new kakao.maps.CustomOverlay({position:LL(v.lat,v.lng),content:d,yAnchor:.5,zIndex:selV===k?5:2});o.setMap(KM);OV.push(o);
+    if(selV===k){const t=document.createElement('div');t.className='ktag';t.textContent=v.n;const g=new kakao.maps.CustomOverlay({position:LL(v.lat,v.lng),content:t,yAnchor:1,zIndex:6});g.setMap(KM);OV.push(g)}
+  });
   document.getElementById('vIsl').setAttribute('aria-pressed',view==='isl');
   document.getElementById('vCity').setAttribute('aria-pressed',view==='city');
   document.getElementById('vSgp').setAttribute('aria-pressed',view==='sgp');
@@ -218,7 +231,7 @@ function kinit(){
     const el=document.getElementById('kmap');el.style.display='block';svg.style.display='none';
     KM=new kakao.maps.Map(el,{center:LL(33.495,126.52),level:7});
     KM.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);
-    document.querySelector('.note').textContent='핀을 누르면 가게 정보가 보여요 · 빨간 별은 별점 4.8 이상';
+    document.querySelector('.note').textContent='핀을 누르면 가게 정보가 보여요 · 빨간 별은 별점 4.8 이상 · 🎭 보라 네모는 공연장';
     draw();
   });
 }
@@ -232,6 +245,8 @@ function draw(){
   h+=`<polygon points="${X(126.533)},${Y(33.375)} ${X(126.523)},${Y(33.357)} ${X(126.543)},${Y(33.357)}" fill="#e6efe7" opacity=".8"/>`;
   places.forEach(p=>{if(view==='city'&&p[0]!=='제주시')return;if(view==='sgp'&&!['서귀포','중문','한라산'].includes(p[0]))return;h+=`<text class="pl" x="${X(p[2])}" y="${Y(p[1])}" text-anchor="middle" font-size="${u*2.6}" style="stroke-width:${u*.6}">${p[0]}</text>`});
   shown.forEach(p=>{h+=p.r>=4.8?`<polygon class="pin top${sel===p.i?' on':''}" data-i="${p.i}" points="${starPts(X(p.lng),Y(p.lat),u*(sel===p.i?3.2:2.6))}" style="stroke-width:${u*.3}"><title>${esc(p.n)}</title></polygon>`:`<circle class="pin${sel===p.i?' on':''}" data-i="${p.i}" cx="${X(p.lng)}" cy="${Y(p.lat)}" r="${u*(sel===p.i?1.6:1.05)}" style="stroke-width:${u*.3}"><title>${esc(p.n)}</title></circle>`});
+  VEN.forEach((v,k)=>{const r=u*(selV===k?2.4:1.8);h+=`<rect class="ven${selV===k?' on':''}" data-v="${k}" x="${X(v.lng)-r}" y="${Y(v.lat)-r}" width="${2*r}" height="${2*r}" rx="${r*.3}" style="stroke-width:${u*.35}"><title>${esc(v.n)} (공연장)</title></rect>`});
+  if(selV!=null&&VEN[selV]){const v=VEN[selV];h+=`<text class="tag" x="${X(v.lng)}" y="${Y(v.lat)-u*3}" text-anchor="middle" font-size="${u*3}" style="stroke-width:${u*.8}">${esc(v.n)}</text>`}
   const s=D[sel];
   if(s!=null&&shown.includes(s))h+=`<text class="tag" x="${X(s.lng)}" y="${Y(s.lat)-u*2.6}" text-anchor="middle" font-size="${u*3}" style="stroke-width:${u*.8}">${esc(s.n)}</text>`;
   svg.innerHTML=h;
@@ -259,8 +274,23 @@ function showsHTML(){
   return `<div class="shows"><div class="shh"><b>🎭 제주 공연 일정</b><span>${L.length?'가까운 순':'준비 중'}</span></div>${rows}${L.length?'<p class="src">출처: (재)예술경영지원센터 공연예술통합전산망(<a href="https://www.kopis.or.kr" target="_blank" rel="noopener">www.kopis.or.kr</a>)</p>':''}</div>`;
 }
 
+function km(a,b,c,d){const R=6371,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return R*Math.hypot(x,y)}
+function venueHTML(v){
+  const t=new Date(),td=`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
+  const key=v.n.replace(/\s/g,''),cl=x=>(x||'').replace(/\s*\[제주[^\]]*\]/g,'').trim();
+  const md=x=>x.slice(5).replace('.','/').replace(/^0/,'').replace('/0','/');
+  const S=SH.filter(x=>x.to>=td&&(x.v||'').replace(/\s/g,'').includes(key)).sort((a,b)=>a.from.localeCompare(b.from)).slice(0,6);
+  const N=D.filter(p=>p.ex).map(p=>({p,k:km(v.lat,v.lng,p.lat,p.lng)})).sort((a,b)=>a.k-b.k).slice(0,4);
+  return `<div><span class="chip vc">🎭 공연장</span></div><h2>${esc(v.n)}</h2>${v.addr?`<p class="meta">${esc(v.addr)}</p>`:''}
+  <p class="vh"><b>다가오는 공연</b></p><div class="vl">${S.length?S.map(x=>`<a class="vr" href="https://search.naver.com/search.naver?query=${encodeURIComponent(cl(x.n)+' '+v.n)}" target="_blank" rel="noopener"><b>${esc(cl(x.n))}</b><small>${x.from===x.to?md(x.from):md(x.from)+'~'+md(x.to)}</small></a>`).join(''):'<p class="sh0">30일 안에 잡힌 공연이 아직 없어요.</p>'}</div>
+  <p class="vh"><b>공연 전후 근처 밥먹젠 맛집</b></p><div class="vl">${N.map(({p,k})=>`<button class="vr" data-i="${p.i}"><b>${esc(p.n)}${p.r?` <span class="st">⭐ ${p.r.toFixed(1)}</span>`:''}</b><small>${k<1?Math.round(k*1000)+'m':k.toFixed(1)+'km'} · ${esc(p.c)}</small></button>`).join('')}</div>
+  <div class="btns"><a class="btn main" href="https://map.kakao.com/link/to/${encodeURIComponent(v.n)},${v.lat},${v.lng}" target="_blank" rel="noopener">카카오맵 길찾기</a><button class="btn sub" data-back>지도 전체 보기</button></div>
+  ${S.length?'<p class="src">공연 출처: (재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr)</p>':''}`;
+}
+
 function detail(){
   const el=document.getElementById('detail'),p=D[sel];
+  if(selV!=null&&VEN[selV]){el.innerHTML=venueHTML(VEN[selV]);el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>pick(+b.dataset.i,false));el.querySelector('[data-back]').onclick=()=>{selV=null;all()};return}
   if(p==null){
     const rd=D.filter(d=>d.r),avg=rd.length?rd.reduce((a,d)=>a+d.r,0)/rd.length:0;
     const B=[['4.8 이상',d=>d.r>=4.8,'4.8-9'],['4.4 ~ 4.7',d=>d.r>=4.4&&d.r<4.8,'4.4-4.8'],['4.0 ~ 4.3',d=>d.r>=4&&d.r<4.4,'4-4.4'],['3.5 ~ 3.9',d=>d.r>=3.5&&d.r<4,'3.5-4'],['3.0 ~ 3.4',d=>d.r>=3&&d.r<3.5,'3-3.5']].map(([l,f,k])=>[l,D.filter(f).length,k]);
@@ -300,9 +330,10 @@ function all(){
   chips('cats',CATS.map(c=>[c,c]),cat,k=>{cat=k});
   draw();detail();list();picks();
 }
-function pick(i,scroll){sel=i;const p=D[i];if(p.g==='서귀포'){if(view!=='sgp')view='isl'}else if(p.g!=='시내')view='isl';all();if(KM)KM.panTo(LL(p.lat,p.lng));if(scroll)document.querySelector('.top').scrollIntoView({behavior:'smooth'})}
+function pickV(k){selV=k;sel=null;const v=VEN[k];view=v.lat<33.33?'sgp':'isl';all();if(KM)KM.panTo(LL(v.lat,v.lng));if(innerWidth<=820)document.getElementById('detail').scrollIntoView({behavior:'smooth',block:'start'})}
+function pick(i,scroll){sel=i;selV=null;const p=D[i];if(p.g==='서귀포'){if(view!=='sgp')view='isl'}else if(p.g!=='시내')view='isl';all();if(KM)KM.panTo(LL(p.lat,p.lng));if(scroll)document.querySelector('.top').scrollIntoView({behavior:'smooth'})}
 
-svg.addEventListener('click',e=>{const c=e.target.closest('.pin');if(c)pick(+c.dataset.i,false)});
+svg.addEventListener('click',e=>{const v=e.target.closest('.ven');if(v){pickV(+v.dataset.v);return}const c=e.target.closest('.pin');if(c)pick(+c.dataset.i,false)});
 document.getElementById('picks').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){pick(+b.dataset.i,false);if(innerWidth<=820)document.getElementById('detail').scrollIntoView({behavior:'smooth',block:'start'})}});
 document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i,true)});
 document.getElementById('vIsl').onclick=()=>{view='isl';draw()};
@@ -328,7 +359,7 @@ fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   CATS=['전체',...new Set(D.map(d=>d.c))];prep();all();if(window.__kready)kinit();
   document.getElementById('upd').textContent=`조회수는 블로그 기준으로 매일 자동 갱신됩니다 · 마지막 갱신 ${j.updated}`;
 }).catch(()=>{document.getElementById('detail').innerHTML='<h2>잠시 후 다시 열어 주세요</h2><p class="desc">맛집 목록을 불러오지 못했습니다.</p>'});
-fetch('shows.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{SH=j.items||[];if(sel==null&&D.length)detail()}).catch(()=>{});
+fetch('shows.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{SH=j.items||[];VEN=(j.venues||[]).filter(v=>v.lat);if(D.length){draw();if(sel==null)detail()}}).catch(()=>{});
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
