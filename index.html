@@ -169,10 +169,21 @@ button.btn{background:none;font:inherit;font-weight:700;cursor:pointer}
 .pager{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:16px 0 4px}.pager span{color:var(--mute);padding:0 2px}
 .pager button{min-width:40px;min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .pager button[aria-current]{background:var(--acc);border-color:var(--acc);color:#fff}.pager button:disabled{opacity:.4;cursor:default}
+.trip{margin:28px 0 8px}.trh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:12px}.trh h2{font-size:22px}.trh span{color:var(--mute);font-size:14px}
+.trg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:820px){.trg{grid-template-columns:minmax(0,1fr)}}
+.tc{display:flex;gap:14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);min-height:44px}
+.tc:hover{border-color:var(--acc)}.tc .ti{font-size:34px;line-height:1;flex:none}.tc b{display:block;font-size:18px}.tc small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+.tc em{display:inline-block;margin-top:8px;font-style:normal;font-weight:700;font-size:14px;color:light-dark(#a34d00,#ffb26b)}
+.trn{color:var(--mute);font-size:12.5px;margin:10px 2px 0}
 footer{margin:28px 0 40px;font-size:13px;color:var(--mute);line-height:1.9}footer a{color:inherit}
 </style>
   <ul id="list"></ul>
   <nav class="pager" id="pager" aria-label="목록 쪽"></nav>
+  <section class="trip" aria-labelledby="tripH">
+    <div class="trh"><h2 id="tripH">✈️ 제주 여행 준비</h2><span>밥먹젠 맛집 동선에 맞춰 예약해 보세요</span></div>
+    <div class="trg" id="trip"></div>
+    <p class="trn" id="tripNote"></p>
+  </section>
   <div class="ad">광고 자리 · 목록 하단</div>
   <footer><span id="upd"></span><br>밥먹젠 블로그 후기를 바탕으로 만든 제주 맛집 지도입니다.<br><a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="https://blog.naver.com/hunterz12">밥먹젠 블로그</a><br><span class="cr">© 2026 밥먹젠. 후기·별점·사진 및 사이트 구성의 무단 복제와 재배포를 금지합니다.</span></footer>
 </main>
@@ -310,6 +321,16 @@ function detail(){
   <p class="small">숙소 제휴 링크는 연결 예정입니다.</p>`;
 }
 
+// 제휴 링크: 가입 후 url만 바꾸고 aff를 true로 바꾸면 됩니다
+const TRIP=[
+  {ic:'🏨',t:'제주 숙소',d:'호텔·펜션·독채, 맛집 근처로 골라 보기',c:'숙소 찾기',url:'https://www.yeogi.com/',aff:false},
+  {ic:'🚗',t:'제주 렌터카',d:'공항 인수·반납, 가격 비교해서 예약',c:'렌터카 비교',url:'https://www.jejupass.com/',aff:false},
+  {ic:'🎫',t:'투어·체험',d:'요트·승마·액티비티 티켓',c:'체험 보기',url:'https://www.myrealtrip.com/',aff:false}];
+function trip(){
+  document.getElementById('trip').innerHTML=TRIP.map(x=>`<a class="tc" href="${x.url}" target="_blank" rel="${x.aff?'sponsored noopener':'noopener'}"><span class="ti" aria-hidden="true">${x.ic}</span><span><b>${x.t}</b><small>${x.d}</small><em>${x.c} →</em></span></a>`).join('');
+  document.getElementById('tripNote').textContent=TRIP.some(x=>x.aff)?'이 영역의 일부 링크는 제휴 링크로, 이를 통해 예약하면 밥먹젠이 일정 수수료를 받을 수 있습니다. 이용자의 결제 금액은 같습니다.':'';
+}
+trip();
 let PG=0,LSIG='',LSEL=null;
 function perPage(){const L=document.getElementById('list'),c=(getComputedStyle(L).gridTemplateColumns||'').split(' ').filter(Boolean).length||1;return c===1?5:c*3}
 function list(){
