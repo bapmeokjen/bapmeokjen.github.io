@@ -1,6 +1,6 @@
 """제주 공연 정보를 KOPIS(공연예술통합전산망)에서 받아 shows.json으로 저장합니다.
 
-KOPIS_KEY(GitHub 저장소 Secrets)가 없으면 아무것도 바꾸지 않고 끝납니다.
+KOPIS_KEY(GitHub 저장소 Secrets, 2026-12-16 등록)가 없으면 아무것도 바꾸지 않고 끝납니다.
 """
 import datetime, json, os, sys, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
