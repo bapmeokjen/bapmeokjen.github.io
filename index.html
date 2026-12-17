@@ -163,7 +163,7 @@ button.btn{background:none;font:inherit;font-weight:700;cursor:pointer}
     <div class="plh"><h2 id="tripH">✈️ 제주 여행 준비</h2><p>숙소·렌터카부터 밥먹젠 맛집과 묶어 가기 좋은 놀거리까지</p></div>
     <p class="affn">📢 이 영역의 링크는 제휴 링크로, 이를 통해 예약하면 밥먹젠이 일정 수수료를 받습니다. 이용자의 결제 금액은 같습니다.</p>
     <div class="trg" id="trip"></div>
-    <div class="plsub" id="play"><h3>🎡 제주 놀거리</h3><a href="https://shop.pinit.you/go/aa2034ff3ae1" target="_blank" rel="sponsored noopener">투어·체험 더 보기 →</a></div>
+    <div class="plsub" id="play"><h3>🎡 제주 놀거리</h3><div class="pls"><a href="https://shop.pinit.you/go/aa2034ff3ae1" target="_blank" rel="sponsored noopener">투어·체험 더 보기 →</a><button class="pla" id="plPrev" aria-label="이전 놀거리">‹</button><button class="pla" id="plNext" aria-label="다음 놀거리">›</button></div></div>
     <div class="plg" id="plg"></div>
   </section>
   <div class="bar">
@@ -192,9 +192,14 @@ html{scroll-behavior:smooth}
 .plsub{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:20px 0 10px;scroll-margin-top:12px}.plsub h3{margin:0;font-size:19px}.plsub a{font-size:14px;font-weight:700;color:light-dark(#a34d00,#ffb26b);text-decoration:none;white-space:nowrap}
 .tc{scroll-margin-top:90px}.tc:target,.plsub:target+.plg{animation:flash 1.6s ease}@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}.plh p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .play .affn{margin:12px 0}
-.plg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-@media(max-width:1000px){.plg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.play{padding:16px 0 16px 16px}.plh,.play .affn,.play .trg,.plsub{margin-right:16px}.plg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding:2px 16px 8px 0;scrollbar-width:none}.plg::-webkit-scrollbar{display:none}.pc{flex:0 0 78%;scroll-snap-align:start}.pc:hover{transform:none}.plh p::after{content:' · 옆으로 넘겨 보세요 →'}}
+.plg{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding-bottom:4px}
+.plg::-webkit-scrollbar{display:none}
+.plg .pc{flex:0 0 calc((100% - 36px)/4);scroll-snap-align:start}
+@media(max-width:1000px){.plg .pc{flex-basis:calc((100% - 12px)/2)}}
+.pls{display:flex;align-items:center;gap:6px}.pls a{margin-right:6px}
+.pla{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 2px}
+.pla:hover:not(:disabled){background:var(--acc);border-color:var(--acc);color:#fff}.pla:disabled{opacity:.35;cursor:default}
+@media(max-width:560px){.play{padding:16px 0 16px 16px}.plh,.play .affn,.play .trg,.plsub{margin-right:16px}.plg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding:2px 16px 8px 0;scrollbar-width:none}.plg::-webkit-scrollbar{display:none}.plg .pc{flex:0 0 78%}.pla{display:none}.pc:hover{transform:none}}
 .pc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
 .pc:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.18)}
 .pc{border-top:3px solid var(--acc)}
@@ -399,6 +404,10 @@ function play(){
     const near=N.length?`<div class="pn">근처 밥먹젠 맛집<br>${N.map(({p,k})=>`<button data-i="${p.i}">${esc(p.n)} <small>${k<1?Math.round(k*1000)+'m':k.toFixed(1)+'km'}</small></button>`).join('<br>')}</div>`:(x.lat?`<div class="pn">근처 밥먹젠 후기는 준비 중이에요</div>`:`<div class="pn">제주 전역 관광지에서 사용</div>`);
     return `<article class="pc" style="border-top-color:${x.c[0]}"><div class="pb"><div class="ph2"><span class="pe" style="background:linear-gradient(135deg,${x.c[0]},${x.c[1]})" aria-hidden="true">${x.e}</span><b>${esc(x.n)}</b><span class="pa">${esc(x.a)}</span></div><p class="pd">${esc(x.d)}</p>${near}<a class="pbtn" href="${x.u}" target="_blank" rel="sponsored noopener">티켓 보기 →</a></div></article>`}).join('');
   el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>pick(+b.dataset.i,true));
+  const pv=document.getElementById('plPrev'),nx=document.getElementById('plNext');
+  const upd=()=>{pv.disabled=el.scrollLeft<4;nx.disabled=el.scrollLeft+el.clientWidth>=el.scrollWidth-4};
+  pv.onclick=()=>el.scrollBy({left:-el.clientWidth-12});nx.onclick=()=>el.scrollBy({left:el.clientWidth+12});
+  el.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});addEventListener('resize',upd);upd();
 }
 function trip(){
   document.getElementById('trip').innerHTML=TRIP.map(x=>`<a class="tc" id="${x.id||''}" href="${x.url}" target="_blank" rel="${x.aff?'sponsored noopener':'noopener'}"><span class="ti" aria-hidden="true">${x.ic}</span><span><b>${x.t}</b><small>${x.d}</small><em>${x.c} →</em></span></a>`).join('');
