@@ -47,6 +47,7 @@ header p{margin:4px 0 0;opacity:.9}
 .wx .c{background:rgba(255,255,255,.14);border-radius:999px;padding:5px 12px;white-space:nowrap}
 .wx b{font-weight:700}.wx .d{opacity:.85}
 header a{color:#fff;font-weight:700}
+@media(min-width:821px){header .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}header .hl{justify-self:end;margin-top:10px}.detail{position:relative;z-index:1}}
 .hl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
 .hps{display:flex;background:var(--acc);border-radius:999px;padding:3px;box-shadow:0 2px 12px rgba(255,122,0,.35)}
 .hl .hp{color:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;font-size:15px;white-space:nowrap}
@@ -459,9 +460,12 @@ document.getElementById('rf').addEventListener('change',all);
     const a=Array.isArray(j)?j:[j],el=document.getElementById('wx');
     el.innerHTML=a.map((w,i)=>{const n=W(w.current.weather_code),t=W(w.daily.weather_code[1]);
       return `<span class="c"><b>${P[i][0]}</b> ${n[0]} ${Math.round(w.current.temperature_2m)}° ${n[1]} <span class="d">· 오늘 ${Math.round(w.daily.temperature_2m_min[0])}~${Math.round(w.daily.temperature_2m_max[0])}° · 내일 ${t[0]} ${Math.round(w.daily.temperature_2m_max[1])}° 비 ${w.daily.precipitation_probability_max[1]??0}%</span></span>`}).join('');
-    el.hidden=false;
+    el.hidden=false;alignSide();
   }).catch(()=>{});
 }
+// PC: 오른쪽 패널 윗선을 날씨 줄에 맞춤
+function alignSide(){const d=document.getElementById('detail');if(!d)return;d.style.marginTop='';if(innerWidth<=820)return;const w=document.getElementById('wx'),r=(w&&!w.hidden?w:document.getElementById('sub')).getBoundingClientRect();const off=d.getBoundingClientRect().top-r.top;if(off>0)d.style.marginTop=(-off)+'px'}
+addEventListener('resize',alignSide);addEventListener('load',alignSide);if(document.fonts)document.fonts.ready.then(alignSide);alignSide();
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=j.items.map((r,i)=>({i,n:r.n,a:r.a,c:r.c,t:r.t,v:r.v,d:r.d,p:r.posts[0],nw:!!r.new,ex:r.lat?[r.lat,r.lng]:null,r:r.r||0,ad:r.addr||'',pl:r.place||'',img:!!r.img,g:(A[r.a]||A['제주시'])[2]}));
   CATS=['전체',...new Set(D.map(d=>d.c))];prep();all();play();if(window.__kready)kinit();
