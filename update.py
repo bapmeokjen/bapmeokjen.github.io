@@ -115,13 +115,14 @@ def first_photo(raw):
         if re.search(r"\.gif$", u, re.I) or u in cands:
             continue
         cands.append(u)
-    for u in cands:  # 확장자가 있는 사진을 먼저
-        if re.search(r"\.(jpe?g|png|webp|heic)$", u, re.I):
-            return u + "?type=w773"
-    if cands:
-        return cands[0] + "?type=w773"
+    cands.sort(key=lambda u: 0 if re.search(r"\.(jpe?g|png|webp|heic)$", u, re.I) else 1)  # 확장자 있는 사진 먼저
+    out = []
+    for u in cands[:5]:
+        out += [u + "?type=w773", u + "?type=w966", u]
     m = re.search(r'property="og:image"\s+content="([^"]+)"', raw)
-    return html.unescape(m.group(1)) if m else None
+    if m:
+        out.append(html.unescape(m.group(1)))
+    return out
 
 def save_photos(items, limit=40):
     """후기 글의 대표 사진을 img/글번호.jpg 로 저장합니다. 이미 있으면 건너뜁니다."""
@@ -139,13 +140,21 @@ def save_photos(items, limit=40):
             req = urllib.request.Request(POST.format(b=BLOG, n=no), headers={
                 "User-Agent": "Mozilla/5.0", "Referer": f"https://blog.naver.com/{BLOG}"})
             raw = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
-            url = first_photo(raw)
-            if not url:
-                print("사진 못 찾음:", it["n"], no, sorted(set(re.findall(r"https?://([a-z0-9.-]*pstatic\\.net)/", raw)))[:10])
+            urls = first_photo(raw)
+            if not urls:
+                print("사진 못 찾음:", it["n"], no)
                 continue
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://blog.naver.com/"})
-            data = urllib.request.urlopen(req, timeout=30).read()
-            if len(data) < 2000:
+            data = None
+            for url in urls:
+                try:
+                    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://blog.naver.com/"})
+                    data = urllib.request.urlopen(req, timeout=30).read()
+                    if len(data) >= 2000:
+                        break
+                except Exception as e:
+                    print("사진 주소 실패:", it["n"], url[:90], e)
+                data = None
+            if not data:
                 continue
             open(path, "wb").write(data)
             it["img"] = 1; n += 1
