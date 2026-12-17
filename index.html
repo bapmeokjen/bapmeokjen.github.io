@@ -149,6 +149,7 @@ button.btn{background:none;font:inherit;font-weight:700;cursor:pointer}
 
 <style>
 .ad{border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--mute);font-size:13px;margin:16px 0}
+.ad:not(:has(*)){display:none} /* 광고 코드(ins 등)가 들어오기 전에는 숨김 */
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 8px}
 .bar input{flex:1 1 220px;min-height:44px;font-size:16px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:var(--card)}
 .bar select{min-height:44px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--card)}
@@ -473,15 +474,22 @@ document.getElementById('rf').addEventListener('change',all);
     const a=Array.isArray(j)?j:[j],el=document.getElementById('wx');
     el.innerHTML=a.map((w,i)=>{const n=W(w.current.weather_code),t=W(w.daily.weather_code[1]);
       return `<span class="c"><b>${P[i][0]}</b> ${n[0]} ${Math.round(w.current.temperature_2m)}° ${n[1]} <span class="d">· 오늘 ${Math.round(w.daily.temperature_2m_min[0])}~${Math.round(w.daily.temperature_2m_max[0])}° · 내일 ${t[0]} ${Math.round(w.daily.temperature_2m_max[1])}° 비 ${w.daily.precipitation_probability_max[1]??0}%</span></span>`}).join('');
-    el.hidden=false;alignSide();
+    el.hidden=false;fitAll();
   }).catch(()=>{});
 }
 // PC: 오른쪽 패널 윗선을 날씨 줄에 맞춤
 function alignSide(){const d=document.getElementById('detail');if(!d)return;d.style.marginTop='';if(innerWidth<=820)return;const w=document.getElementById('wx'),r=(w&&!w.hidden?w:document.getElementById('sub')).getBoundingClientRect();const off=d.getBoundingClientRect().top-r.top;if(off>0)d.style.marginTop=(-off)+'px'}
-addEventListener('resize',alignSide);addEventListener('load',alignSide);if(document.fonts)document.fonts.ready.then(alignSide);alignSide();
+// PC 첫 화면 아래에 '제주 여행 준비' 칸이 살짝 보이도록 지도 높이를 맞춤
+function fitFold(){const box=document.querySelector('.mapbox'),t=document.getElementById('trip-all');if(!box||!t)return;
+  const ms=[document.getElementById('kmap'),document.getElementById('map')];ms.forEach(m=>{if(m){m.style.height='';m.style.aspectRatio=''}});
+  if(innerWidth<=820)return relay();const PEEK=130,cur=box.getBoundingClientRect().height,top=t.getBoundingClientRect().top+scrollY,over=top-(innerHeight-PEEK);
+  if(over<=0)return relay();const h=Math.max(340,cur-over);ms.forEach(m=>{if(m){m.style.height=h+'px';m.style.aspectRatio='auto'}});relay()}
+function relay(){try{KM&&KM.relayout()}catch(e){}}
+addEventListener('resize',()=>{clearTimeout(fitFold.t);fitFold.t=setTimeout(()=>{fitFold();alignSide()},150)});
+const fitAll=()=>{fitFold();alignSide()};addEventListener('load',fitAll);if(document.fonts)document.fonts.ready.then(fitAll);
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=j.items.map((r,i)=>({i,n:r.n,a:r.a,c:r.c,t:r.t,v:r.v,d:r.d,p:r.posts[0],nw:!!r.new,ex:r.lat?[r.lat,r.lng]:null,r:r.r||0,ad:r.addr||'',pl:r.place||'',img:!!r.img,g:(A[r.a]||A['제주시'])[2]}));
-  CATS=['전체',...new Set(D.map(d=>d.c))];prep();all();play();if(window.__kready)kinit();
+  CATS=['전체',...new Set(D.map(d=>d.c))];prep();all();play();fitAll();if(window.__kready)kinit();
   document.getElementById('upd').textContent=`조회수는 블로그 기준으로 매일 자동 갱신됩니다 · 마지막 갱신 ${j.updated}`;
 }).catch(()=>{document.getElementById('detail').innerHTML='<h2>잠시 후 다시 열어 주세요</h2><p class="desc">맛집 목록을 불러오지 못했습니다.</p>'});
 fetch('shows.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{SH=j.items||[];VEN=(j.venues||[]).filter(v=>v.lat);if(D.length){draw();if(sel==null)detail()}}).catch(()=>{});
