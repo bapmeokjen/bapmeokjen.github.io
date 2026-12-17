@@ -108,11 +108,18 @@ def read_posts(items):
 IMG_DIR = "img"
 
 def first_photo(raw):
-    """글 본문의 첫 사진 주소를 찾습니다 (스티커·지도 제외, 본문 사진은 postfiles 서버)."""
-    for m in re.finditer(r'(?:data-lazy-src|src|content)="(https://(?:postfiles|blogfiles)\.pstatic\.net/[^"\s]+)"', raw):
+    """글 본문의 첫 사진 주소를 찾습니다 (스티커·지도 제외, 본문 사진은 postfiles·blogfiles 서버)."""
+    cands = []
+    for m in re.finditer(r'(?:data-lazy-src|data-src|src|content|href)=["\'](https?://(?:postfiles|blogfiles|mblogthumb-phinf|blogpfthumb-phinf)\.pstatic\.net/[^"\'\s]+)', raw):
         u = html.unescape(m.group(1)).split("?")[0]
-        if re.search(r"\.(jpe?g|png|webp)$", u, re.I):
+        if re.search(r"\.gif$", u, re.I) or u in cands:
+            continue
+        cands.append(u)
+    for u in cands:  # 확장자가 있는 사진을 먼저
+        if re.search(r"\.(jpe?g|png|webp|heic)$", u, re.I):
             return u + "?type=w773"
+    if cands:
+        return cands[0] + "?type=w773"
     m = re.search(r'property="og:image"\s+content="([^"]+)"', raw)
     return html.unescape(m.group(1)) if m else None
 
@@ -134,6 +141,7 @@ def save_photos(items, limit=40):
             raw = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
             url = first_photo(raw)
             if not url:
+                print("사진 못 찾음:", it["n"], no, sorted(set(re.findall(r"https?://([a-z0-9.-]*pstatic\\.net)/", raw)))[:10])
                 continue
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://blog.naver.com/"})
             data = urllib.request.urlopen(req, timeout=30).read()
