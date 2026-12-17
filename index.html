@@ -127,13 +127,6 @@ button.btn{background:none;font:inherit;font-weight:700;cursor:pointer}
 .sh{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;align-items:start;padding:7px 6px;margin-inline:-6px;border-radius:8px;text-decoration:none;color:var(--ink)}
 .sh:hover{background:light-dark(#fff1e2,#2a2218)}.sh .dt{font-size:12px;font-weight:700;color:light-dark(#a34d00,#ffb26b);line-height:1.35;padding-top:2px}
 .sh b{display:block;font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sh small{display:block;color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cc{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-.shh a{font-size:12.5px;font-weight:700;color:light-dark(#a34d00,#ffb26b);text-decoration:none}.shh a:hover{text-decoration:underline}
-.ccv{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0b1a24;margin-top:8px}
-.ccv video{width:100%;height:100%;object-fit:cover;display:block}
-.ccl{position:absolute;top:8px;left:8px;background:rgba(220,38,38,.9);color:#fff;font-size:11px;font-weight:800;border-radius:5px;padding:2px 7px;letter-spacing:.3px}
-.ccp{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
-.ccp:hover:not(:disabled){background:var(--acc);border-color:var(--acc)}.ccp:disabled{cursor:default;font-weight:500;font-size:13px}
 .src{font-size:11.5px;color:var(--mute);margin:6px 0 0}.src a{color:inherit}
 .sh0{color:var(--mute);font-size:13.5px;line-height:1.6;margin:2px 0}
 </style>
@@ -336,32 +329,12 @@ function showsHTML(){
   const md=x=>x.slice(5).replace('.','/').replace(/^0/,'').replace('/0','/');
   const ago=new Date(t-14*864e5),old=`${ago.getFullYear()}.${String(ago.getMonth()+1).padStart(2,'0')}.${String(ago.getDate()).padStart(2,'0')}`;
   const cl=v=>(v||'').replace(/\s*\[제주[^\]]*\]/g,'').trim();
-  const L=SH.filter(x=>x.to>=td).map(x=>({...x,n:cl(x.n),v:cl(x.v),lg:x.from<old})).sort((a,b)=>a.lg-b.lg||a.from.localeCompare(b.from)).slice(0,3);
+  const L=SH.filter(x=>x.to>=td).map(x=>({...x,n:cl(x.n),v:cl(x.v),lg:x.from<old})).sort((a,b)=>a.lg-b.lg||a.from.localeCompare(b.from)).slice(0,5);
   const rows=L.length?L.map(x=>`<a class="sh" href="https://search.naver.com/search.naver?query=${encodeURIComponent(x.n+' '+x.v)}" target="_blank" rel="noopener"><span class="dt">${x.from<=td?'공연 중<br>~'+md(x.to):md(x.from)+(x.to!==x.from?'<br>~'+md(x.to):'')}</span><span><b>${esc(x.n)}</b><small>${esc(x.v)}${x.g?' · '+esc(x.g):''}</small></span></a>`).join('')
     :'<p class="sh0">제주아트센터·문예회관 등 제주 공연 일정을 곧 여기에서 보여 드릴게요.</p>';
   return `<div class="shows"><div class="shh"><b>🎭 제주 공연 일정</b><span>${L.length?'가까운 순':'준비 중'}</span></div>${rows}${L.length?'<p class="src">출처: (재)예술경영지원센터 공연예술통합전산망(<a href="https://www.kopis.or.kr" target="_blank" rel="noopener">www.kopis.or.kr</a>)</p>':''}</div>`;
 }
 
-// 한라산 1100도로 실시간 CCTV (출처: 한라산국립공원관리소). PC는 화면에 보일 때만 재생, 휴대폰은 눌러서 재생
-const CCTV={src:'https://hallacctv.kr/media/api/v1/hls/vurix/194434/100005/0/1',page:'https://www.jeju.go.kr/tool/hallacctv/'};
-let HLS=null,ccObs=null,hlsP=null;
-function cctvHTML(){return `<div class="cc"><div class="shh"><b>🏔️ 한라산 1100도로 실시간</b><a href="${CCTV.page}" target="_blank" rel="noopener">CCTV 더 보기 ↗</a></div><div class="ccv"><video id="ccv" muted playsinline preload="none" aria-label="한라산 1100도로 실시간 CCTV"></video><span class="ccl">● LIVE</span><button class="ccp" id="ccp">▶ 실시간 보기</button></div><p class="src">영상 출처: 한라산국립공원관리소 실시간 CCTV</p></div>`}
-function loadHls(){return hlsP||(hlsP=new Promise((ok,no)=>{if(window.Hls)return ok(window.Hls);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';s.onload=()=>ok(window.Hls);s.onerror=no;document.head.appendChild(s)}))}
-function initCCTV(){
-  const v=document.getElementById('ccv'),btn=document.getElementById('ccp');if(!v)return;
-  if(HLS){HLS.destroy();HLS=null}ccObs&&ccObs.disconnect();
-  const fail=()=>{btn.hidden=false;btn.disabled=true;btn.textContent='지금은 영상을 불러오지 못했어요'};
-  const start=()=>{btn.hidden=true;
-    if(v.dataset.on){HLS&&HLS.startLoad(-1);v.play().catch(()=>{});return}
-    v.dataset.on=1;
-    if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=CCTV.src;v.play().catch(()=>{});v.onerror=fail;return}
-    loadHls().then(H=>{if(!H||!H.isSupported())return fail();HLS=new H({liveSyncDurationCount:2,maxBufferLength:8});HLS.loadSource(CCTV.src);HLS.attachMedia(v);
-      HLS.on(H.Events.MANIFEST_PARSED,()=>v.play().catch(()=>{}));HLS.on(H.Events.ERROR,(e,d)=>{if(d.fatal){HLS.destroy();HLS=null;fail()}})}).catch(fail)};
-  const stop=()=>{v.pause();HLS&&HLS.stopLoad()};
-  btn.onclick=start;
-  if(innerWidth>820&&'IntersectionObserver' in window){ccObs=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&!document.hidden?start():v.dataset.on&&stop()),{threshold:.4});ccObs.observe(v)}
-  document.onvisibilitychange=()=>{if(document.hidden&&v.dataset.on)stop()};
-}
 function km(a,b,c,d){const R=6371,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return R*Math.hypot(x,y)}
 function venueHTML(v){
   const t=new Date(),td=`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
@@ -385,7 +358,7 @@ function detail(){
     const mx=Math.max(1,D.length),cur=document.getElementById('rf').value;
     el.innerHTML=`<div class="rs"><div class="rsh"><b>밥먹젠 별점 분포</b><span>평균 ⭐ ${avg.toFixed(2)}</span></div><button class="rb rall${cur?'':' act'}" data-rf=""><span class="rl">전체</span><span class="rt"><i style="width:100%"></i></span><span class="rn">${D.length}</span></button>
     ${B.map(([l,n,k])=>`<button class="rb${cur===k?' act':''}" ${n?`data-rf="${k}"`:'disabled'}><span class="rl">${l}</span><span class="rt"><i style="width:${n/mx*100}%"></i></span><span class="rn">${n}</span></button>`).join('')}</div>`;
-    el.insertAdjacentHTML('beforeend',showsHTML()+cctvHTML());initCCTV();
+    el.insertAdjacentHTML('beforeend',showsHTML());
     el.querySelectorAll('.rb[data-rf]').forEach(b=>b.onclick=()=>{const f=document.getElementById('rf');f.value=f.value===b.dataset.rf?'':b.dataset.rf;all();if(f.value)document.getElementById('list').scrollIntoView({behavior:'smooth'})});
     return}
   const approx=(p.a==='제주시'||p.nw)&&!p.ex;
