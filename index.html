@@ -151,6 +151,11 @@ button.btn{background:none;font:inherit;font-weight:700;cursor:pointer}
 </style>
 <main class="wrap">
   <div class="ad">광고 자리 · 애드센스나 애드핏 승인 후 연결</div>
+  <section class="trip" aria-labelledby="tripH">
+    <div class="trh"><h2 id="tripH">✈️ 제주 여행 준비</h2><span>밥먹젠 맛집 동선에 맞춰 예약해 보세요</span></div>
+    <p class="affn" id="tripNote"></p>
+    <div class="trg" id="trip"></div>
+  </section>
   <div class="bar">
     <input id="q" type="search" placeholder="식당 이름이나 메뉴 검색 (예: 고기국수, 방어)" aria-label="검색">
     <select id="rf" aria-label="별점"><option value="">별점 전체</option><option value="4.8-9">⭐ 4.8 이상</option><option value="4.4-4.8">⭐ 4.4 ~ 4.7</option><option value="4-4.4">⭐ 4.0 ~ 4.3</option><option value="3.5-4">⭐ 3.5 ~ 3.9</option><option value="3-3.5">⭐ 3.0 ~ 3.4</option></select>
@@ -170,7 +175,7 @@ button.btn{background:none;font:inherit;font-weight:700;cursor:pointer}
 .pager{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:16px 0 4px}.pager span{color:var(--mute);padding:0 2px}
 .pager button{min-width:40px;min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .pager button[aria-current]{background:var(--acc);border-color:var(--acc);color:#fff}.pager button:disabled{opacity:.4;cursor:default}
-.trip{margin:28px 0 8px}.trh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:12px}.trh h2{font-size:22px}.trh span{color:var(--mute);font-size:14px}
+.trip{margin:20px 0 8px}.trh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:12px}.trh h2{font-size:22px}.trh span{color:var(--mute);font-size:14px}
 .trg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:820px){.trg{grid-template-columns:minmax(0,1fr)}}
 .tc{display:flex;gap:14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);min-height:44px}
 .tc:hover{border-color:var(--acc)}.tc .ti{font-size:34px;line-height:1;flex:none}.tc b{display:block;font-size:18px}.tc small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
@@ -184,11 +189,6 @@ footer{margin:28px 0 40px;font-size:13px;color:var(--mute);line-height:1.9}foote
 </style>
   <ul id="list"></ul>
   <nav class="pager" id="pager" aria-label="목록 쪽"></nav>
-  <section class="trip" aria-labelledby="tripH">
-    <div class="trh"><h2 id="tripH">✈️ 제주 여행 준비</h2><span>밥먹젠 맛집 동선에 맞춰 예약해 보세요</span></div>
-    <p class="affn" id="tripNote"></p>
-    <div class="trg" id="trip"></div>
-  </section>
   <div class="ad">광고 자리 · 목록 하단</div>
   <footer><span id="upd"></span><br>밥먹젠 블로그 후기를 바탕으로 만든 제주 맛집 지도입니다.<br><a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="https://blog.naver.com/hunterz12">밥먹젠 블로그</a><br><span class="cr">© 2026 밥먹젠. 후기·별점·사진 및 사이트 구성의 무단 복제와 재배포를 금지합니다.</span></footer>
 </main>
