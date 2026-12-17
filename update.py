@@ -110,7 +110,7 @@ IMG_DIR = "img"
 def first_photo(raw):
     """글 본문의 첫 사진 주소를 찾습니다 (스티커·지도 제외, 본문 사진은 postfiles·blogfiles 서버)."""
     cands = []
-    for m in re.finditer(r'(?:data-lazy-src|data-src|src|content|href)=["\'](https?://(?:postfiles|blogfiles|mblogthumb-phinf|blogpfthumb-phinf)\.pstatic\.net/[^"\'\s]+)', raw):
+    for m in re.finditer(r'(?:data-lazy-src|data-src|src|content|href)=["\'](https?://(?:postfiles|blogfiles|mblogthumb-phinf)\.pstatic\.net/[^"\'\s]+)', raw):
         u = html.unescape(m.group(1)).split("?")[0]
         if re.search(r"\.gif$", u, re.I) or u in cands:
             continue
@@ -120,7 +120,7 @@ def first_photo(raw):
     for u in cands[:5]:
         out += [u + "?type=w773", u + "?type=w966", u]
     m = re.search(r'property="og:image"\s+content="([^"]+)"', raw)
-    if m:
+    if m and "blogpfthumb" not in m.group(1):  # 블로그 프로필 사진은 쓰지 않음
         out.append(html.unescape(m.group(1)))
     return out
 
