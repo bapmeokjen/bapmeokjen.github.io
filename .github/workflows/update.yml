@@ -27,5 +27,5 @@ jobs:
         run: |
           git config user.name "bapmeokjen-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data.json shows.json; git add img 2>/dev/null || true
+          git add data.json shows.json index.html; git add img 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "조회수 자동 갱신" && git push)

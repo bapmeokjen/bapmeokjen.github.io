@@ -206,6 +206,16 @@ def geocode(items):
             print("위치를 찾지 못함:", q)
     return found
 
+def sync_count(n):
+    """검색·공유 미리보기 문구(meta)의 맛집 수를 실제 개수로 맞춥니다."""
+    try:
+        h = open("index.html", encoding="utf-8").read()
+        new = re.sub(r'(<meta [^>]*content="[^"]*?맛집 )\d+(곳)', lambda m: f"{m.group(1)}{n}{m.group(2)}", h)
+        if new != h:
+            open("index.html", "w", encoding="utf-8").write(new)
+    except Exception as e:
+        print("맛집 수 반영 실패:", e)
+
 def main(files=None):
     data = json.load(open("data.json", encoding="utf-8"))
     posts = []
@@ -239,6 +249,7 @@ def main(files=None):
     photos = 0 if files else save_photos(data["items"])
     data["updated"] = datetime.datetime.now(KST).strftime("%Y.%m.%d %H:%M")
     json.dump(data, open("data.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    sync_count(len(data["items"]))
     print(f"글 {len(posts)}개 확인, 새 맛집 {added}곳 추가, 위치 {located}곳 확인, 별점 {rated}곳 확인, 사진 {photos}장 저장")
 
 if __name__ == "__main__":
