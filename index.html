@@ -203,7 +203,8 @@ html{scroll-behavior:smooth}
 .pc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
 .pc:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.18)}
 .pc{border-top:3px solid var(--acc)}
-.ph2{display:flex;align-items:center;gap:10px}
+.ph2{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}
+.ph2 b i{font-style:normal;font-size:.8em;color:var(--acc)}.ph2:hover b{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
 .ph2 .pe{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:20px;line-height:1}
 .ph2 b{flex:1;min-width:0}
 .ph2 .pa{flex:none;font-size:12px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
@@ -402,7 +403,7 @@ function play(){
   el.innerHTML=PLAY.map(x=>{
     const N=x.lat&&D.length?D.filter(p=>p.ex).map(p=>({p,k:km(x.lat,x.lng,p.lat,p.lng)})).filter(o=>o.k<=15).sort((a,b)=>a.k-b.k).slice(0,2):[];
     const near=N.length?`<div class="pn">근처 밥먹젠 맛집<br>${N.map(({p,k})=>`<button data-i="${p.i}">${esc(p.n)} <small>${k<1?Math.round(k*1000)+'m':k.toFixed(1)+'km'}</small></button>`).join('<br>')}</div>`:(x.lat?`<div class="pn">근처 밥먹젠 후기는 준비 중이에요</div>`:`<div class="pn">제주 전역 관광지에서 사용</div>`);
-    return `<article class="pc" style="border-top-color:${x.c[0]}"><div class="pb"><div class="ph2"><span class="pe" style="background:linear-gradient(135deg,${x.c[0]},${x.c[1]})" aria-hidden="true">${x.e}</span><b>${esc(x.n)}</b><span class="pa">${esc(x.a)}</span></div><p class="pd">${esc(x.d)}</p>${near}<a class="pbtn" href="${x.u}" target="_blank" rel="sponsored noopener">티켓 보기 →</a></div></article>`}).join('');
+    return `<article class="pc" style="border-top-color:${x.c[0]}"><div class="pb"><a class="ph2" href="${x.u}" target="_blank" rel="sponsored noopener" title="${esc(x.n)} 티켓 보기"><span class="pe" style="background:linear-gradient(135deg,${x.c[0]},${x.c[1]})" aria-hidden="true">${x.e}</span><b>${esc(x.n)} <i aria-hidden="true">↗</i></b><span class="pa">${esc(x.a)}</span></a><p class="pd">${esc(x.d)}</p>${near}</div></article>`}).join('');
   el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>pick(+b.dataset.i,true));
   const pv=document.getElementById('plPrev'),nx=document.getElementById('plNext');
   const upd=()=>{pv.disabled=el.scrollLeft<4;nx.disabled=el.scrollLeft+el.clientWidth>=el.scrollWidth-4};
