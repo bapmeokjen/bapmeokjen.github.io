@@ -105,6 +105,47 @@ def read_posts(items):
         time.sleep(0.5)
     return n
 
+IMG_DIR = "img"
+
+def first_photo(raw):
+    """글 본문의 첫 사진 주소를 찾습니다 (스티커·지도 제외, 본문 사진은 postfiles 서버)."""
+    for m in re.finditer(r'(?:data-lazy-src|src|content)="(https://(?:postfiles|blogfiles)\.pstatic\.net/[^"\s]+)"', raw):
+        u = html.unescape(m.group(1)).split("?")[0]
+        if re.search(r"\.(jpe?g|png|webp)$", u, re.I):
+            return u + "?type=w773"
+    m = re.search(r'property="og:image"\s+content="([^"]+)"', raw)
+    return html.unescape(m.group(1)) if m else None
+
+def save_photos(items, limit=40):
+    """후기 글의 대표 사진을 img/글번호.jpg 로 저장합니다. 이미 있으면 건너뜁니다."""
+    os.makedirs(IMG_DIR, exist_ok=True)
+    n = 0
+    for it in items:
+        no = it["posts"][0]
+        path = os.path.join(IMG_DIR, no + ".jpg")
+        if os.path.exists(path):
+            it["img"] = 1
+            continue
+        if n >= limit:
+            break
+        try:
+            req = urllib.request.Request(POST.format(b=BLOG, n=no), headers={
+                "User-Agent": "Mozilla/5.0", "Referer": f"https://blog.naver.com/{BLOG}"})
+            raw = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+            url = first_photo(raw)
+            if not url:
+                continue
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://blog.naver.com/"})
+            data = urllib.request.urlopen(req, timeout=30).read()
+            if len(data) < 2000:
+                continue
+            open(path, "wb").write(data)
+            it["img"] = 1; n += 1
+        except Exception as e:
+            print("사진 저장 실패:", it["n"], e)
+        time.sleep(0.5)
+    return n
+
 # 이름만으로 잘 안 찾아지는 곳의 검색어
 QUERY = {"THE 88 그랜드하얏트": "그랜드하얏트 제주", "스타벅스 그랜드조선제주": "스타벅스 그랜드조선제주점",
          "신화월드 비어가든": "제주신화월드", "본가 프리미엄 더본호텔점": "더본호텔 제주",
@@ -178,9 +219,10 @@ def main(files=None):
             data["ignore"].append(p["logNo"])
     rated = 0 if files else read_posts(data["items"])
     located = geocode(data["items"])
+    photos = 0 if files else save_photos(data["items"])
     data["updated"] = datetime.datetime.now(KST).strftime("%Y.%m.%d %H:%M")
     json.dump(data, open("data.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(f"글 {len(posts)}개 확인, 새 맛집 {added}곳 추가, 위치 {located}곳 확인, 별점 {rated}곳 확인")
+    print(f"글 {len(posts)}개 확인, 새 맛집 {added}곳 추가, 위치 {located}곳 확인, 별점 {rated}곳 확인, 사진 {photos}장 저장")
 
 if __name__ == "__main__":
     main(sys.argv[1:] or None)

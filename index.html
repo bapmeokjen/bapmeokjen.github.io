@@ -177,6 +177,8 @@ button.btn{background:none;font:inherit;font-weight:700;cursor:pointer}
 .tc em{display:inline-block;margin-top:8px;font-style:normal;font-weight:700;font-size:14px;color:light-dark(#a34d00,#ffb26b)}
 .affn{font-size:14px;font-weight:600;color:#7a4b00;background:#fff4dc;border:1px solid #f1d28c;border-radius:8px;padding:8px 10px;margin:10px 0}
 .affn:empty{display:none}
+.ph{display:block;border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:var(--line)}.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.affs{font-size:12px;color:var(--mute);margin:4px 0 0;line-height:1.5}
 .trn{color:var(--mute);font-size:12.5px;margin:10px 2px 0}
 footer{margin:28px 0 40px;font-size:13px;color:var(--mute);line-height:1.9}footer a{color:inherit}
 </style>
@@ -319,10 +321,12 @@ function detail(){
     el.querySelectorAll('.rb[data-rf]').forEach(b=>b.onclick=()=>{const f=document.getElementById('rf');f.value=f.value===b.dataset.rf?'':b.dataset.rf;all();if(f.value)document.getElementById('list').scrollIntoView({behavior:'smooth'})});
     return}
   const approx=(p.a==='제주시'||p.nw)&&!p.ex;
-  el.innerHTML=`<div><span class="chip">${esc(p.c)}</span>${p.r?` <span class="chip star">⭐ ${p.r.toFixed(1)} / 5.0</span>`:''}</div><h2>${esc(p.n)}</h2><p class="meta">${esc(p.a)} · ${esc(RG[p.g])} · 조회 ${p.v.toLocaleString()} · ${esc(p.d)}</p><p class="desc">${esc(p.t)}</p>${p.ad?`<p class="meta">${esc(p.ad)}</p>`:''}${approx?'<p class="warn">새로 올라온 글이라 위치와 종류를 아직 정리하지 못해 제주시 중심에 임시로 표시했습니다.</p>':''}
-  <p class="affn">📢 아래 숙소 버튼('근처 숙소 보기', '객실 보기')은 제휴 링크로, 이를 통해 예약하면 밥먹젠이 일정 수수료를 받습니다. 이용자의 결제 금액은 같습니다.</p>
+  el.innerHTML=`<div><span class="chip">${esc(p.c)}</span>${p.r?` <span class="chip star">⭐ ${p.r.toFixed(1)} / 5.0</span>`:''}</div><h2>${esc(p.n)}</h2><p class="meta">${esc(p.a)} · ${esc(RG[p.g])} · 조회 ${p.v.toLocaleString()} · ${esc(p.d)}</p>${p.img?`<a class="ph" href="https://blog.naver.com/hunterz12/${esc(p.p)}"><img src="img/${esc(p.p)}.jpg" alt="${esc(p.n)} 블로그 후기 사진" loading="lazy" onerror="this.parentNode.remove()"></a>`:''}<p class="desc">${esc(p.t)}</p>${p.ad?`<p class="meta">${esc(p.ad)}</p>`:''}${approx?'<p class="warn">새로 올라온 글이라 위치와 종류를 아직 정리하지 못해 제주시 중심에 임시로 표시했습니다.</p>':''}
+  ${(()=>{const N=p.ex?D.filter(q=>q.ex&&q.i!==p.i).map(q=>({q,k:km(p.lat,p.lng,q.lat,q.lng)})).sort((a,b)=>a.k-b.k).slice(0,3):[];return N.length?`<p class="vh"><b>근처 밥먹젠 맛집</b></p><div class="vl">${N.map(({q,k})=>`<button class="vr" data-i="${q.i}"><b>${esc(q.n)}${q.r?` <span class="st">⭐ ${q.r.toFixed(1)}</span>`:''}</b><small>${k<1?Math.round(k*1000)+'m':k.toFixed(1)+'km'} · ${esc(q.c)}</small></button>`).join('')}</div>`:''})()}
   <div class="btns"><a class="btn main" href="https://blog.naver.com/hunterz12/${esc(p.p)}">블로그 후기 보기</a>${HOTEL[p.p]?`<a class="btn sub" href="${HOTEL[p.p][1]}" target="_blank" rel="sponsored noopener">${esc(HOTEL[p.p][0])} 객실 보기</a>`:`<a class="btn sub" href="${STAY[p.g]||STAY['시내']}" target="_blank" rel="sponsored noopener">근처 숙소 보기</a>`}<a class="btn sub" href="${p.pl?esc(p.pl):'https://map.kakao.com/link/search/'+encodeURIComponent(p.n)}">카카오맵 길찾기</a></div>
+  <p class="affs">숙소 버튼('근처 숙소 보기', '객실 보기')은 제휴 링크로, 이를 통해 예약하면 밥먹젠이 일정 수수료를 받습니다. 이용자의 결제 금액은 같습니다.</p>
 `;
+  el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>pick(+b.dataset.i,false));
 }
 
 // 제휴 링크 (핀잇 트래블). 지역 키는 RG와 같습니다: 시내·동부·서부·서귀포
@@ -413,7 +417,7 @@ document.getElementById('rf').addEventListener('change',all);
   }).catch(()=>{});
 }
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
-  D=j.items.map((r,i)=>({i,n:r.n,a:r.a,c:r.c,t:r.t,v:r.v,d:r.d,p:r.posts[0],nw:!!r.new,ex:r.lat?[r.lat,r.lng]:null,r:r.r||0,ad:r.addr||'',pl:r.place||'',g:(A[r.a]||A['제주시'])[2]}));
+  D=j.items.map((r,i)=>({i,n:r.n,a:r.a,c:r.c,t:r.t,v:r.v,d:r.d,p:r.posts[0],nw:!!r.new,ex:r.lat?[r.lat,r.lng]:null,r:r.r||0,ad:r.addr||'',pl:r.place||'',img:!!r.img,g:(A[r.a]||A['제주시'])[2]}));
   CATS=['전체',...new Set(D.map(d=>d.c))];prep();all();if(window.__kready)kinit();
   document.getElementById('upd').textContent=`조회수는 블로그 기준으로 매일 자동 갱신됩니다 · 마지막 갱신 ${j.updated}`;
 }).catch(()=>{document.getElementById('detail').innerHTML='<h2>잠시 후 다시 열어 주세요</h2><p class="desc">맛집 목록을 불러오지 못했습니다.</p>'});
