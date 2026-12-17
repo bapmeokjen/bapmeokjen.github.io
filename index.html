@@ -48,12 +48,15 @@ header p{margin:4px 0 0;opacity:.9}
 .wx b{font-weight:700}.wx .d{opacity:.85}
 header a{color:#fff;font-weight:700}
 .hl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
-.hl .hp{background:var(--acc);color:#fff;text-decoration:none;border-radius:999px;padding:8px 16px;box-shadow:0 2px 10px rgba(255,122,0,.35)}
+.hps{display:flex;background:var(--acc);border-radius:999px;padding:3px;box-shadow:0 2px 12px rgba(255,122,0,.35)}
+.hl .hp{color:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;font-size:15px;white-space:nowrap}
+.hl .hp:hover{background:rgba(0,0,0,.18)}
+.hl .hp+.hp{border-left:1px solid rgba(255,255,255,.35);border-radius:0}.hl .hp:first-child{border-radius:999px 0 0 999px}.hl .hp:last-child{border-radius:0 999px 999px 0}
 .hl .hp:hover{filter:brightness(1.08)}
 </style>
 <header><div class="wrap">
   <div><h1>밥먹젠 <b>제주</b> 맛집 지도</h1><p id="sub">도민이 직접 먹고 쓴 제주 맛집</p><div id="wx" class="wx" hidden></div></div>
-  <nav class="hl" aria-label="바로가기"><a class="hp" href="#play">🎡 제주 놀거리</a><a href="https://blog.naver.com/hunterz12">밥먹젠 블로그 가기 →</a></nav>
+  <nav class="hl" aria-label="바로가기"><span class="hps"><a class="hp" href="#stay">🏨 숙소</a><a class="hp" href="#car">🚗 렌터카</a><a class="hp" href="#play">🎡 놀거리</a></span><a href="https://blog.naver.com/hunterz12">밥먹젠 블로그 가기 →</a></nav>
 </div></header>
 
 <style>
@@ -154,15 +157,12 @@ button.btn{background:none;font:inherit;font-weight:700;cursor:pointer}
 </style>
 <main class="wrap">
   <div class="ad">광고 자리 · 애드센스나 애드핏 승인 후 연결</div>
-  <section class="play" id="play" aria-labelledby="playH">
-    <div class="plh"><div><h2 id="playH">🎡 제주 놀거리</h2><p>밥먹젠 맛집과 함께 묶어 가기 좋은 제주 대표 관광지</p></div></div>
-    <p class="affn">📢 '티켓 보기'는 제휴 링크로, 이를 통해 예약하면 밥먹젠이 일정 수수료를 받습니다. 이용자의 결제 금액은 같습니다.</p>
-    <div class="plg" id="plg"></div>
-  </section>
-  <section class="trip" aria-labelledby="tripH">
-    <div class="trh"><h2 id="tripH">✈️ 제주 여행 준비</h2><span>밥먹젠 맛집 동선에 맞춰 예약해 보세요</span></div>
-    <p class="affn" id="tripNote"></p>
+  <section class="play" id="trip-all" aria-labelledby="tripH">
+    <div class="plh"><h2 id="tripH">✈️ 제주 여행 준비</h2><p>숙소·렌터카부터 밥먹젠 맛집과 묶어 가기 좋은 놀거리까지</p></div>
+    <p class="affn">📢 이 영역의 링크는 제휴 링크로, 이를 통해 예약하면 밥먹젠이 일정 수수료를 받습니다. 이용자의 결제 금액은 같습니다.</p>
     <div class="trg" id="trip"></div>
+    <div class="plsub" id="play"><h3>🎡 제주 놀거리</h3><a href="https://shop.pinit.you/go/aa2034ff3ae1" target="_blank" rel="sponsored noopener">투어·체험 더 보기 →</a></div>
+    <div class="plg" id="plg"></div>
   </section>
   <div class="bar">
     <input id="q" type="search" placeholder="식당 이름이나 메뉴 검색 (예: 고기국수, 방어)" aria-label="검색">
@@ -185,11 +185,14 @@ button.btn{background:none;font:inherit;font-weight:700;cursor:pointer}
 .pager button[aria-current]{background:var(--acc);border-color:var(--acc);color:#fff}.pager button:disabled{opacity:.4;cursor:default}
 html{scroll-behavior:smooth}
 .play{scroll-margin-top:12px;margin:22px 0 8px;padding:20px;border-radius:18px;background:linear-gradient(135deg,light-dark(#e6f4fb,#0f3047),light-dark(#fff4e6,#2a1f12));border:1px solid var(--line)}
-.plh h2{font-size:24px;margin:0}.plh p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.plh h2{font-size:24px;margin:0}
+.play .trg{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:820px){.play .trg{grid-template-columns:minmax(0,1fr)}}
+.plsub{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:20px 0 10px;scroll-margin-top:12px}.plsub h3{margin:0;font-size:19px}.plsub a{font-size:14px;font-weight:700;color:light-dark(#a34d00,#ffb26b);text-decoration:none;white-space:nowrap}
+.tc{scroll-margin-top:90px}.tc:target,.plsub:target+.plg{animation:flash 1.6s ease}@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}.plh p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .play .affn{margin:12px 0}
 .plg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 @media(max-width:1000px){.plg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.play{padding:16px 0 16px 16px}.plh,.play .affn{margin-right:16px}.plg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding:2px 16px 8px 0;scrollbar-width:none}.plg::-webkit-scrollbar{display:none}.pc{flex:0 0 78%;scroll-snap-align:start}.pc:hover{transform:none}.pv{height:68px}.plh p::after{content:' · 옆으로 넘겨 보세요 →'}}
+@media(max-width:560px){.play{padding:16px 0 16px 16px}.plh,.play .affn,.play .trg,.plsub{margin-right:16px}.plg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding:2px 16px 8px 0;scrollbar-width:none}.plg::-webkit-scrollbar{display:none}.pc{flex:0 0 78%;scroll-snap-align:start}.pc:hover{transform:none}.pv{height:68px}.plh p::after{content:' · 옆으로 넘겨 보세요 →'}}
 .pc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
 .pc:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.18)}
 .pv{height:84px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:#fff}
@@ -373,9 +376,8 @@ const STAY={
 };
 // 숙소: 여기어때 제주시 · 렌터카: 제주패스 · 투어: 클룩 '제주' 검색 결과 (핀잇)
 const TRIP=[
-  {ic:'🏨',t:'제주 숙소',d:'호텔·펜션·독채, 맛집 근처로 골라 보기',c:'숙소 찾기',url:STAY['시내'],aff:true},
-  {ic:'🚗',t:'제주 렌터카',d:'공항 인수·반납, 가격 비교해서 예약',c:'렌터카 비교',url:'https://shop.pinit.you/go/vh78QbUFmNws',aff:true},
-  {ic:'🎫',t:'투어·체험',d:'요트·승마·액티비티 티켓',c:'체험 보기',url:'https://shop.pinit.you/go/aa2034ff3ae1',aff:true}];
+  {id:'stay',ic:'🏨',t:'제주 숙소',d:'호텔·펜션·독채, 맛집 근처로 골라 보기',c:'숙소 찾기',url:STAY['시내'],aff:true},
+  {id:'car',ic:'🚗',t:'제주 렌터카',d:'공항 인수·반납, 가격 비교해서 예약',c:'렌터카 비교',url:'https://shop.pinit.you/go/vh78QbUFmNws',aff:true},];
 // 제주 놀거리 (클룩 · 핀잇 제휴 링크). 좌표는 근처 맛집 계산용 대략 위치
 const PLAY=[
   {e:'🐠',n:'아쿠아플라넷 제주',a:'성산',d:'동양 최대급 수족관, 해녀 물질 공연과 대형 수조',c:['#1d6fa5','#3bb3c9'],lat:33.4335,lng:126.9275,u:'https://shop.pinit.you/go/ca3662e5b28c'},
@@ -395,8 +397,7 @@ function play(){
   el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>pick(+b.dataset.i,true));
 }
 function trip(){
-  document.getElementById('trip').innerHTML=TRIP.map(x=>`<a class="tc" href="${x.url}" target="_blank" rel="${x.aff?'sponsored noopener':'noopener'}"><span class="ti" aria-hidden="true">${x.ic}</span><span><b>${x.t}</b><small>${x.d}</small><em>${x.c} →</em></span></a>`).join('');
-  document.getElementById('tripNote').textContent=TRIP.some(x=>x.aff)?'📢 이 영역의 링크는 제휴 링크로, 이를 통해 예약하면 밥먹젠이 일정 수수료를 받을 수 있습니다. 이용자의 결제 금액은 같습니다.':'';
+  document.getElementById('trip').innerHTML=TRIP.map(x=>`<a class="tc" id="${x.id||''}" href="${x.url}" target="_blank" rel="${x.aff?'sponsored noopener':'noopener'}"><span class="ti" aria-hidden="true">${x.ic}</span><span><b>${x.t}</b><small>${x.d}</small><em>${x.c} →</em></span></a>`).join('');
 }
 trip();
 let PG=0,LSIG='',LSEL=null;
