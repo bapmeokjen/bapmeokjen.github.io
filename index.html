@@ -318,11 +318,17 @@ function detail(){
     return}
   const approx=(p.a==='제주시'||p.nw)&&!p.ex;
   el.innerHTML=`<div><span class="chip">${esc(p.c)}</span>${p.r?` <span class="chip star">⭐ ${p.r.toFixed(1)} / 5.0</span>`:''}</div><h2>${esc(p.n)}</h2><p class="meta">${esc(p.a)} · ${esc(RG[p.g])} · 조회 ${p.v.toLocaleString()} · ${esc(p.d)}</p><p class="desc">${esc(p.t)}</p>${p.ad?`<p class="meta">${esc(p.ad)}</p>`:''}${approx?'<p class="warn">새로 올라온 글이라 위치와 종류를 아직 정리하지 못해 제주시 중심에 임시로 표시했습니다.</p>':''}
-  <div class="btns"><a class="btn main" href="https://blog.naver.com/hunterz12/${esc(p.p)}">블로그 후기 보기</a><a class="btn sub" href="${STAY[p.g]||STAY['시내']}" target="_blank" rel="sponsored noopener">근처 숙소 보기</a><a class="btn sub" href="${p.pl?esc(p.pl):'https://map.kakao.com/link/search/'+encodeURIComponent(p.n)}">카카오맵 길찾기</a></div>
+  <div class="btns"><a class="btn main" href="https://blog.naver.com/hunterz12/${esc(p.p)}">블로그 후기 보기</a>${HOTEL[p.p]?`<a class="btn sub" href="${HOTEL[p.p][1]}" target="_blank" rel="sponsored noopener">${esc(HOTEL[p.p][0])} 객실 보기</a>`:`<a class="btn sub" href="${STAY[p.g]||STAY['시내']}" target="_blank" rel="sponsored noopener">근처 숙소 보기</a>`}<a class="btn sub" href="${p.pl?esc(p.pl):'https://map.kakao.com/link/search/'+encodeURIComponent(p.n)}">카카오맵 길찾기</a></div>
   <p class="small">'근처 숙소 보기'는 제휴 링크로, 이를 통해 예약하면 밥먹젠이 일정 수수료를 받습니다. 이용자의 결제 금액은 같습니다.</p>`;
 }
 
 // 제휴 링크 (핀잇 트래블). 지역 키는 RG와 같습니다: 시내·동부·서부·서귀포
+// 호텔 안 식당 → 그 호텔 객실 링크 (블로그 글 번호 기준, 여기어때·핀잇)
+const HOTEL={
+  '224439111229':['제주신라호텔','https://shop.pinit.you/go/e707e9c42e10'],   // 더 파크뷰
+  '224383124608':['롯데호텔 제주','https://shop.pinit.you/go/486ceb9b9846'],  // 라세느
+  '224366691808':['그랜드 조선 제주','https://shop.pinit.you/go/1f3a98d4db18'] // 스타벅스 그랜드조선제주
+};
 const STAY={
   '시내':'https://shop.pinit.you/go/b47a57f55698',   // 여기어때 제주시 숙소
   '동부':'https://shop.pinit.you/go/663902cf0ff9',   // 여기어때 성산읍 숙소
