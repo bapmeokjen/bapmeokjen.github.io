@@ -175,6 +175,8 @@ button.btn{background:none;font:inherit;font-weight:700;cursor:pointer}
 .tc{display:flex;gap:14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);min-height:44px}
 .tc:hover{border-color:var(--acc)}.tc .ti{font-size:34px;line-height:1;flex:none}.tc b{display:block;font-size:18px}.tc small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
 .tc em{display:inline-block;margin-top:8px;font-style:normal;font-weight:700;font-size:14px;color:light-dark(#a34d00,#ffb26b)}
+.affn{font-size:14px;font-weight:600;color:#7a4b00;background:#fff4dc;border:1px solid #f1d28c;border-radius:8px;padding:8px 10px;margin:10px 0}
+.affn:empty{display:none}
 .trn{color:var(--mute);font-size:12.5px;margin:10px 2px 0}
 footer{margin:28px 0 40px;font-size:13px;color:var(--mute);line-height:1.9}footer a{color:inherit}
 </style>
@@ -182,8 +184,8 @@ footer{margin:28px 0 40px;font-size:13px;color:var(--mute);line-height:1.9}foote
   <nav class="pager" id="pager" aria-label="목록 쪽"></nav>
   <section class="trip" aria-labelledby="tripH">
     <div class="trh"><h2 id="tripH">✈️ 제주 여행 준비</h2><span>밥먹젠 맛집 동선에 맞춰 예약해 보세요</span></div>
+    <p class="affn" id="tripNote"></p>
     <div class="trg" id="trip"></div>
-    <p class="trn" id="tripNote"></p>
   </section>
   <div class="ad">광고 자리 · 목록 하단</div>
   <footer><span id="upd"></span><br>밥먹젠 블로그 후기를 바탕으로 만든 제주 맛집 지도입니다.<br><a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="https://blog.naver.com/hunterz12">밥먹젠 블로그</a><br><span class="cr">© 2026 밥먹젠. 후기·별점·사진 및 사이트 구성의 무단 복제와 재배포를 금지합니다.</span></footer>
@@ -318,8 +320,9 @@ function detail(){
     return}
   const approx=(p.a==='제주시'||p.nw)&&!p.ex;
   el.innerHTML=`<div><span class="chip">${esc(p.c)}</span>${p.r?` <span class="chip star">⭐ ${p.r.toFixed(1)} / 5.0</span>`:''}</div><h2>${esc(p.n)}</h2><p class="meta">${esc(p.a)} · ${esc(RG[p.g])} · 조회 ${p.v.toLocaleString()} · ${esc(p.d)}</p><p class="desc">${esc(p.t)}</p>${p.ad?`<p class="meta">${esc(p.ad)}</p>`:''}${approx?'<p class="warn">새로 올라온 글이라 위치와 종류를 아직 정리하지 못해 제주시 중심에 임시로 표시했습니다.</p>':''}
+  <p class="affn">📢 아래 숙소 버튼('근처 숙소 보기', '객실 보기')은 제휴 링크로, 이를 통해 예약하면 밥먹젠이 일정 수수료를 받습니다. 이용자의 결제 금액은 같습니다.</p>
   <div class="btns"><a class="btn main" href="https://blog.naver.com/hunterz12/${esc(p.p)}">블로그 후기 보기</a>${HOTEL[p.p]?`<a class="btn sub" href="${HOTEL[p.p][1]}" target="_blank" rel="sponsored noopener">${esc(HOTEL[p.p][0])} 객실 보기</a>`:`<a class="btn sub" href="${STAY[p.g]||STAY['시내']}" target="_blank" rel="sponsored noopener">근처 숙소 보기</a>`}<a class="btn sub" href="${p.pl?esc(p.pl):'https://map.kakao.com/link/search/'+encodeURIComponent(p.n)}">카카오맵 길찾기</a></div>
-  <p class="small">숙소 버튼('근처 숙소 보기', '객실 보기')은 제휴 링크로, 이를 통해 예약하면 밥먹젠이 일정 수수료를 받습니다. 이용자의 결제 금액은 같습니다.</p>`;
+`;
 }
 
 // 제휴 링크 (핀잇 트래블). 지역 키는 RG와 같습니다: 시내·동부·서부·서귀포
@@ -344,7 +347,7 @@ const TRIP=[
   {ic:'🎫',t:'투어·체험',d:'요트·승마·액티비티 티켓',c:'체험 보기',url:'https://shop.pinit.you/go/aa2034ff3ae1',aff:true}];
 function trip(){
   document.getElementById('trip').innerHTML=TRIP.map(x=>`<a class="tc" href="${x.url}" target="_blank" rel="${x.aff?'sponsored noopener':'noopener'}"><span class="ti" aria-hidden="true">${x.ic}</span><span><b>${x.t}</b><small>${x.d}</small><em>${x.c} →</em></span></a>`).join('');
-  document.getElementById('tripNote').textContent=TRIP.some(x=>x.aff)?'이 영역의 일부 링크는 제휴 링크로, 이를 통해 예약하면 밥먹젠이 일정 수수료를 받을 수 있습니다. 이용자의 결제 금액은 같습니다.':'';
+  document.getElementById('tripNote').textContent=TRIP.some(x=>x.aff)?'📢 이 영역의 링크는 제휴 링크로, 이를 통해 예약하면 밥먹젠이 일정 수수료를 받을 수 있습니다. 이용자의 결제 금액은 같습니다.':'';
 }
 trip();
 let PG=0,LSIG='',LSEL=null;
