@@ -1,5 +1,5 @@
 {
- "updated": "2026.12.17 03:59",
+ "updated": "2026.12.17 10:33",
  "ignore": [
   "224387539203",
   "224395278391",
@@ -26,7 +26,8 @@
    "lat": 33.485569204888954,
    "lng": 126.53589454402163,
    "addr": "제주특별자치도 제주시 구남동8길 51",
-   "place": "http://place.map.kakao.com/27376245"
+   "place": "http://place.map.kakao.com/27376245",
+   "img": 1
   },
   {
    "n": "이도전집",
@@ -42,7 +43,8 @@
    "lat": 33.4951608935452,
    "lng": 126.547001368376,
    "addr": "제주특별자치도 제주시 신설로9길 35",
-   "place": "http://place.map.kakao.com/107397090"
+   "place": "http://place.map.kakao.com/107397090",
+   "img": 1
   },
   {
    "n": "파티세리 도라지",
@@ -58,7 +60,8 @@
    "lat": 33.4925055943722,
    "lng": 126.544758699904,
    "addr": "제주특별자치도 제주시 신설로11길 15",
-   "place": "http://place.map.kakao.com/427940545"
+   "place": "http://place.map.kakao.com/427940545",
+   "img": 1
   },
   {
    "n": "빽다방 빵연구소 호텔더본점",
@@ -74,7 +77,8 @@
    "lat": 33.25962232645562,
    "lng": 126.40647176281689,
    "addr": "제주특별자치도 서귀포시 색달로 18",
-   "place": "http://place.map.kakao.com/1340230571"
+   "place": "http://place.map.kakao.com/1340230571",
+   "img": 1
   },
   {
    "n": "우타(UTA)",
@@ -90,7 +94,8 @@
    "lat": 33.47512385985598,
    "lng": 126.54750157652786,
    "addr": "제주특별자치도 제주시 인다5길 20",
-   "place": "http://place.map.kakao.com/924323453"
+   "place": "http://place.map.kakao.com/924323453",
+   "img": 1
   },
   {
    "n": "바다수산",
@@ -106,7 +111,8 @@
    "lat": 33.24840743835277,
    "lng": 126.56303958284613,
    "addr": "제주특별자치도 서귀포시 중정로61번길 6",
-   "place": "http://place.map.kakao.com/11252964"
+   "place": "http://place.map.kakao.com/11252964",
+   "img": 1
   },
   {
    "n": "브라인하우스",
@@ -119,7 +125,8 @@
     "224507169135"
    ],
    "r": 4.5,
-   "geo": "miss"
+   "geo": "miss",
+   "img": 1
   },
   {
    "n": "오설록 티 뮤지엄",
@@ -135,7 +142,8 @@
    "lat": 33.30591960370196,
    "lng": 126.28949031798007,
    "addr": "제주특별자치도 서귀포시 안덕면 신화역사로 15",
-   "place": "http://place.map.kakao.com/11332661"
+   "place": "http://place.map.kakao.com/11332661",
+   "img": 1
   },
   {
    "n": "다오라민포",
@@ -151,7 +159,8 @@
    "lat": 33.49817577766337,
    "lng": 126.54698889461929,
    "addr": "제주특별자치도 제주시 남광로 119",
-   "place": "http://place.map.kakao.com/2127519509"
+   "place": "http://place.map.kakao.com/2127519509",
+   "img": 1
   },
   {
    "n": "태풍쌀국수",
@@ -167,7 +176,8 @@
    "lat": 33.4910681178835,
    "lng": 126.534715999788,
    "addr": "제주특별자치도 제주시 구남로 45-2",
-   "place": "http://place.map.kakao.com/648834725"
+   "place": "http://place.map.kakao.com/648834725",
+   "img": 1
   },
   {
    "n": "펜펜",
@@ -183,7 +193,8 @@
    "lat": 33.4884438881805,
    "lng": 126.520371786643,
    "addr": "제주특별자치도 제주시 복지로1길 13",
-   "place": "http://place.map.kakao.com/353058747"
+   "place": "http://place.map.kakao.com/353058747",
+   "img": 1
   },
   {
    "n": "가야포도원",
@@ -199,7 +210,8 @@
    "lat": 33.48814186948664,
    "lng": 126.59682043579662,
    "addr": "제주특별자치도 제주시 봉개대동4길 11-1",
-   "place": "http://place.map.kakao.com/1124279614"
+   "place": "http://place.map.kakao.com/1124279614",
+   "img": 1
   },
   {
    "n": "본가 프리미엄 더본호텔점",
@@ -215,7 +227,8 @@
    "lat": 33.25962232645562,
    "lng": 126.40647176281689,
    "addr": "제주특별자치도 서귀포시 색달로 18",
-   "place": "http://place.map.kakao.com/1340230571"
+   "place": "http://place.map.kakao.com/1340230571",
+   "img": 1
   },
   {
    "n": "포부(FOBU)",
@@ -231,7 +244,8 @@
    "lat": 33.4937564276325,
    "lng": 126.545829304587,
    "addr": "제주특별자치도 제주시 신설로9길 12-3",
-   "place": "http://place.map.kakao.com/1057477795"
+   "place": "http://place.map.kakao.com/1057477795",
+   "img": 1
   },
   {
    "n": "참맛나김밥",
@@ -247,7 +261,8 @@
    "lat": 33.478667523383365,
    "lng": 126.47511369532002,
    "addr": "제주특별자치도 제주시 한라대학로 31",
-   "place": "http://place.map.kakao.com/1750206688"
+   "place": "http://place.map.kakao.com/1750206688",
+   "img": 1
   },
   {
    "n": "돼지삼춘생구이",
@@ -263,7 +278,8 @@
    "lat": 33.47901630065639,
    "lng": 126.49107777462967,
    "addr": "제주특별자치도 제주시 국기로3길 7",
-   "place": "http://place.map.kakao.com/1973578851"
+   "place": "http://place.map.kakao.com/1973578851",
+   "img": 1
   },
   {
    "n": "호미",
@@ -279,7 +295,8 @@
    "lat": 33.5333080164808,
    "lng": 126.618705308168,
    "addr": "제주특별자치도 제주시 조천읍 신촌3길 3-1",
-   "place": "http://place.map.kakao.com/1748427624"
+   "place": "http://place.map.kakao.com/1748427624",
+   "img": 1
   },
   {
    "n": "카츠 쿠난",
@@ -295,7 +312,8 @@
    "lat": 33.4893277511809,
    "lng": 126.535600110818,
    "addr": "제주특별자치도 제주시 구남동2길 23",
-   "place": "http://place.map.kakao.com/1806707126"
+   "place": "http://place.map.kakao.com/1806707126",
+   "img": 1
   },
   {
    "n": "아웃백 아일랜드점",
@@ -311,7 +329,8 @@
    "lat": 33.4811488088181,
    "lng": 126.502461402693,
    "addr": "제주특별자치도 제주시 연북로 202",
-   "place": "http://place.map.kakao.com/1038211539"
+   "place": "http://place.map.kakao.com/1038211539",
+   "img": 1
   },
   {
    "n": "와흘리온",
@@ -327,7 +346,8 @@
    "lat": 33.5033433176436,
    "lng": 126.6332653296652,
    "addr": "제주특별자치도 제주시 조천읍 중산간동로 430-1",
-   "place": "http://place.map.kakao.com/2098100657"
+   "place": "http://place.map.kakao.com/2098100657",
+   "img": 1
   },
   {
    "n": "사가식탁",
@@ -343,7 +363,8 @@
    "lat": 33.5358718308066,
    "lng": 126.70285310272,
    "addr": "제주특별자치도 제주시 조천읍 북흘로 139-15",
-   "place": "http://place.map.kakao.com/567629850"
+   "place": "http://place.map.kakao.com/567629850",
+   "img": 1
   },
   {
    "n": "글러트니커피",
@@ -359,7 +380,8 @@
    "lat": 33.48659051392669,
    "lng": 126.53487982246381,
    "addr": "제주특별자치도 제주시 구남로2길 38",
-   "place": "http://place.map.kakao.com/1858213003"
+   "place": "http://place.map.kakao.com/1858213003",
+   "img": 1
   },
   {
    "n": "아라족발",
@@ -375,7 +397,8 @@
    "lat": 33.4742123580647,
    "lng": 126.54430571167,
    "addr": "제주특별자치도 제주시 아란7길 11",
-   "place": "http://place.map.kakao.com/517287615"
+   "place": "http://place.map.kakao.com/517287615",
+   "img": 1
   },
   {
    "n": "푸주옥 도남점",
@@ -391,7 +414,8 @@
    "lat": 33.4918406712241,
    "lng": 126.529908380538,
    "addr": "제주특별자치도 제주시 독짓골4길 4",
-   "place": "http://place.map.kakao.com/564607774"
+   "place": "http://place.map.kakao.com/564607774",
+   "img": 1
   },
   {
    "n": "갓포제호",
@@ -407,7 +431,8 @@
    "lat": 33.488202493681264,
    "lng": 126.53678649473409,
    "addr": "제주특별자치도 제주시 구남동6길 23",
-   "place": "http://place.map.kakao.com/1651599984"
+   "place": "http://place.map.kakao.com/1651599984",
+   "img": 1
   },
   {
    "n": "제주원우정",
@@ -423,7 +448,8 @@
    "lat": 33.4874525445713,
    "lng": 126.478723383032,
    "addr": "제주특별자치도 제주시 다랑곶1길 6",
-   "place": "http://place.map.kakao.com/10695553"
+   "place": "http://place.map.kakao.com/10695553",
+   "img": 1
   },
   {
    "n": "함덕촐래밥상",
@@ -439,7 +465,8 @@
    "lat": 33.53919757418664,
    "lng": 126.65803933529071,
    "addr": "제주특별자치도 제주시 조천읍 함대로 57",
-   "place": "http://place.map.kakao.com/1960435494"
+   "place": "http://place.map.kakao.com/1960435494",
+   "img": 1
   },
   {
    "n": "더 파크뷰 제주신라호텔",
@@ -455,7 +482,8 @@
    "lat": 33.24714558611552,
    "lng": 126.40796178403716,
    "addr": "제주특별자치도 서귀포시 중문관광로72번길 75",
-   "place": "http://place.map.kakao.com/21287112"
+   "place": "http://place.map.kakao.com/21287112",
+   "img": 1
   },
   {
    "n": "아마토미유",
@@ -471,7 +499,8 @@
    "lat": 33.49399210853686,
    "lng": 126.5420090755825,
    "addr": "제주특별자치도 제주시 신설로2길 1-1",
-   "place": "http://place.map.kakao.com/1343867345"
+   "place": "http://place.map.kakao.com/1343867345",
+   "img": 1
   },
   {
    "n": "베케",
@@ -487,7 +516,8 @@
    "lat": 33.261757316022084,
    "lng": 126.6043480211714,
    "addr": "제주특별자치도 서귀포시 효돈로 48",
-   "place": "http://place.map.kakao.com/1191128222"
+   "place": "http://place.map.kakao.com/1191128222",
+   "img": 1
   },
   {
    "n": "돈어길",
@@ -503,7 +533,8 @@
    "lat": 33.280777395770855,
    "lng": 126.28540035483353,
    "addr": "제주특별자치도 서귀포시 대정읍 중산간서로 2274",
-   "place": "http://place.map.kakao.com/1293693767"
+   "place": "http://place.map.kakao.com/1293693767",
+   "img": 1
   },
   {
    "n": "부명",
@@ -519,7 +550,8 @@
    "lat": 33.496292486112,
    "lng": 126.543342095617,
    "addr": "제주특별자치도 제주시 남광로 79-1",
-   "place": "http://place.map.kakao.com/1347866123"
+   "place": "http://place.map.kakao.com/1347866123",
+   "img": 1
   },
   {
    "n": "모토이시",
@@ -535,7 +567,8 @@
    "lat": 33.4862911851549,
    "lng": 126.490841553261,
    "addr": "제주특별자치도 제주시 연동7길 41",
-   "place": "http://place.map.kakao.com/2126328152"
+   "place": "http://place.map.kakao.com/2126328152",
+   "img": 1
   },
   {
    "n": "으뜸스시",
@@ -551,7 +584,8 @@
    "lat": 33.4819439371773,
    "lng": 126.502891531006,
    "addr": "제주특별자치도 제주시 연북로 201",
-   "place": "http://place.map.kakao.com/2097573073"
+   "place": "http://place.map.kakao.com/2097573073",
+   "img": 1
   },
   {
    "n": "식당 마요네즈",
@@ -567,7 +601,8 @@
    "lat": 33.488918341383474,
    "lng": 126.4786780166973,
    "addr": "제주특별자치도 제주시 다랑곶3길 18",
-   "place": "http://place.map.kakao.com/1525247686"
+   "place": "http://place.map.kakao.com/1525247686",
+   "img": 1
   },
   {
    "n": "큐도(KYUDO)",
@@ -583,7 +618,8 @@
    "lat": 33.493151047532,
    "lng": 126.541311908098,
    "addr": "제주특별자치도 제주시 구남동1길 46",
-   "place": "http://place.map.kakao.com/883652848"
+   "place": "http://place.map.kakao.com/883652848",
+   "img": 1
   },
   {
    "n": "무호소반",
@@ -599,7 +635,8 @@
    "lat": 33.4694168314461,
    "lng": 126.48731060418923,
    "addr": "제주특별자치도 제주시 수목원길 23",
-   "place": "http://place.map.kakao.com/733343242"
+   "place": "http://place.map.kakao.com/733343242",
+   "img": 1
   },
   {
    "n": "느루온",
@@ -615,7 +652,8 @@
    "lat": 33.4950918977105,
    "lng": 126.546871520664,
    "addr": "제주특별자치도 제주시 신설로9길 33",
-   "place": "http://place.map.kakao.com/329611464"
+   "place": "http://place.map.kakao.com/329611464",
+   "img": 1
   },
   {
    "n": "그리트(GRIET)",
@@ -631,7 +669,8 @@
    "lat": 33.4751825135475,
    "lng": 126.549247368103,
    "addr": "제주특별자치도 제주시 인다6길 57",
-   "place": "http://place.map.kakao.com/582507428"
+   "place": "http://place.map.kakao.com/582507428",
+   "img": 1
   },
   {
    "n": "다랑시",
@@ -647,7 +686,8 @@
    "lat": 33.5089502817896,
    "lng": 126.533031757003,
    "addr": "제주특별자치도 제주시 신산로 52",
-   "place": "http://place.map.kakao.com/12354087"
+   "place": "http://place.map.kakao.com/12354087",
+   "img": 1
   },
   {
    "n": "윤옥 본점",
