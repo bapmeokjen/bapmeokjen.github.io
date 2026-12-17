@@ -131,8 +131,6 @@ button.btn{background:none;font:inherit;font-weight:700;cursor:pointer}
 .shh a{font-size:12.5px;font-weight:700;color:light-dark(#a34d00,#ffb26b);text-decoration:none}.shh a:hover{text-decoration:underline}
 .ccv{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0b1a24;margin-top:8px}
 .ccv video{width:100%;height:100%;object-fit:cover;display:block}
-@media(min-width:821px){.detail{gap:6px;padding:16px 18px}.rs{gap:1px}.rb{padding:2px 0}.shows{margin-top:8px;padding-top:9px}.sh{padding:4px 6px}.cc{margin-top:8px;padding-top:9px}
-.cc{flex:1;display:flex;flex-direction:column;min-height:170px}.ccv{flex:1;aspect-ratio:auto;min-height:150px}.ccv video{position:absolute;inset:0}}
 .ccl{position:absolute;top:8px;left:8px;background:rgba(220,38,38,.9);color:#fff;font-size:11px;font-weight:800;border-radius:5px;padding:2px 7px;letter-spacing:.3px}
 .ccp{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .ccp:hover:not(:disabled){background:var(--acc);border-color:var(--acc)}.ccp:disabled{cursor:default;font-weight:500;font-size:13px}
@@ -512,7 +510,7 @@ function alignSide(){const d=document.getElementById('detail');if(!d)return;d.st
 function fitFold(){const box=document.querySelector('.mapbox'),t=document.getElementById('trip-all');if(!box||!t)return;
   const ms=[document.getElementById('kmap'),document.getElementById('map')];ms.forEach(m=>{if(m){m.style.height='';m.style.aspectRatio=''}});
   if(innerWidth<=820)return relay();const PEEK=130,cur=box.getBoundingClientRect().height,top=t.getBoundingClientRect().top+scrollY,over=top-(innerHeight-PEEK);
-  if(over<=0)return relay();const h=Math.max(300,cur-over);ms.forEach(m=>{if(m){m.style.height=h+'px';m.style.aspectRatio='auto'}});relay()}
+  if(over<=0)return relay();const h=Math.max(340,cur-over);ms.forEach(m=>{if(m){m.style.height=h+'px';m.style.aspectRatio='auto'}});relay()}
 function relay(){try{KM&&KM.relayout()}catch(e){}}
 addEventListener('resize',()=>{clearTimeout(fitFold.t);fitFold.t=setTimeout(()=>{fitFold();alignSide()},150)});
 const fitAll=()=>{fitFold();alignSide()};addEventListener('load',fitAll);if(document.fonts)document.fonts.ready.then(fitAll);
