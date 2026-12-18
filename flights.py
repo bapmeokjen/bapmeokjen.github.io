@@ -17,7 +17,7 @@ def fetch(key, io, line, st, ed):
     req = urllib.request.Request(f"{API}?{urllib.parse.urlencode(p)}",
                                  headers={"User-Agent": "Mozilla/5.0 (bapmeokjen.github.io)"})
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with urllib.request.urlopen(req, timeout=60) as r:
             body = r.read().decode("utf-8")
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"HTTP {e.code} {e.read().decode('utf-8', 'replace')[:300].replace(key, '***')}")
