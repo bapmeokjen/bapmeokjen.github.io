@@ -25,8 +25,11 @@ def fetch(key, io, line, st, ed):
         j = json.loads(body)
     except ValueError:
         raise RuntimeError("JSON이 아닌 응답: " + body[:300].replace(key, "***"))
-    b = j.get("response", j).get("body", {})
+    r = j.get("response", j)
+    b = r.get("body", {}) if isinstance(r, dict) else {}
     it = b.get("items") or []
+    if not it:  # 비어 있으면 무슨 응답이었는지 로그로 남김 (키는 가림)
+        print(f"[{io}/{line}] 빈 응답:", body[:400].replace(key, "***"))
     if isinstance(it, dict):
         it = it.get("item") or []
     if isinstance(it, dict):
