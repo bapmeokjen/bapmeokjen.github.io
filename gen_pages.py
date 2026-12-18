@@ -79,6 +79,13 @@ li h2{font-size:18px;margin:0;line-height:1.3}li h2 span{font-size:14px;color:#e
 .l a{color:light-dark(#a34d00,#ffb26b);text-decoration:none}
 .more{margin-top:28px}.more h2{font-size:18px}.more div{display:flex;flex-wrap:wrap;gap:8px}
 .more a{text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px}
+.sec{margin-top:26px}.sec h2{font-size:20px;margin:0 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.cd{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none}
+.cd:hover{border-color:var(--acc)}.cd b{font-size:17px}.cd b span{color:var(--acc);font-size:14px;margin-left:4px}.cd small{color:var(--mute);font-size:13px}
+.cd ul{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:2px;font-size:14px}.cd li{display:block;background:none;border:0;padding:0;grid-template-columns:none}
+.cd li i{font-style:normal;color:#e3262f;font-weight:700;margin-right:6px}
+.ad{margin:22px 0;min-height:90px}.ad:not(:has(*)){display:none}
 footer{margin-top:28px;color:var(--mute);font-size:13px}
 @media(max-width:520px){li{grid-template-columns:88px minmax(0,1fr)}li img{width:88px;height:88px}h1{font-size:24px}}"""
 
@@ -87,6 +94,7 @@ HEAD = """<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name=
 <meta property="og:type" content="website"><meta property="og:site_name" content="밥먹젠 제주 맛집 지도"><meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:image" content="{img}">
 <link rel="icon" href="/icon-192.png"><style>{css}</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3213937912522196" crossorigin="anonymous"></script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TDHS2GNZ"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());</script>
 </head><body><div class="w">"""
@@ -129,6 +137,7 @@ def build():
         if stay_url:
             h += f'<div class="stay"><span>🏨 {esc(REGION[reg])} 근처 숙소도 찾고 있다면</span><a href="{stay_url}" rel="sponsored noopener" target="_blank">숙소 보기</a></div>'
         h += "<ol>" + "".join(card(p, hotel) for p in L) + "</ol>"
+        h += '<div class="ad" aria-label="광고"></div>'
         h += f'<section class="more"><h2>다른 지역·종류 맛집</h2><div>{nav}</div></section>'
         h += f'<footer>마지막 갱신 {esc(data.get("updated", today))} · <a href="/about.html">소개</a> · <a href="https://blog.naver.com/hunterz12">밥먹젠 블로그</a><br>© 2026 밥먹젠. 후기·별점·사진의 무단 복제와 재배포를 금지합니다.</footer></div></body></html>'
         open(f"{OUT}/{slug}.html", "w", encoding="utf-8").write(h)
@@ -138,7 +147,18 @@ def build():
                     url=f"{SITE}/m/", img=f"{SITE}/og.png", css=CSS)
     h += '<p class="top"><a class="home" href="/">← 밥먹젠 제주 맛집 지도</a></p><h1>제주 맛집 지역·종류별 모아보기</h1>'
     h += '<p class="lead">제주 도민 블로거 밥먹젠이 직접 먹고 쓴 맛집을 지역과 음식 종류별로 묶었습니다.</p>'
-    h += f'<section class="more"><div>{nav}</div></section></div></body></html>'
+    def group(title, keys):
+        out = f'<section class="sec"><h2>{title}</h2><div class="cards">'
+        for s, k, d, _, L in P:
+            if s in keys:
+                top = "".join(f'<li><i>★ {p["r"]:.1f}</i>{esc(p["n"])}</li>' for p in L[:3] if p.get("r"))
+                out += f'<a class="cd" href="/m/{s}.html"><b>{esc(k)}<span>{len(L)}곳</span></b><small>{esc(d)}</small><ul>{top}</ul></a>'
+        return out + "</div></section>"
+    REG = {"airport", "jeju-si", "jeju-east", "jeju-west", "seogwipo", "ido", "ara", "nohyeong", "yeondong", "jungmun", "hamdeok", "top"}
+    h += group("📍 지역별 맛집", REG)
+    h += '<div class="ad" aria-label="광고"></div>'
+    h += group("🍽 종류별 맛집", {s for s, *_ in P} - REG)
+    h += f'<footer>마지막 갱신 {esc(data.get("updated", today))} · <a href="/">맛집 지도</a> · <a href="/about.html">소개</a> · <a href="https://blog.naver.com/hunterz12">밥먹젠 블로그</a></footer></div></body></html>'
     open(f"{OUT}/index.html", "w", encoding="utf-8").write(h)
     keep.add("index.html")
     for f in os.listdir(OUT):  # 3곳 미만이 된 페이지는 지움
