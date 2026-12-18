@@ -339,7 +339,7 @@ function flightsHTML(){
   const t=new Date(),td=`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
   const nowM=t.getHours()*60+t.getMinutes(),mm=x=>x?+x.slice(0,2)*60+ +x.slice(2):0,fm=x=>x.slice(0,2)+':'+x.slice(2);
   const ok=FL&&FL.date===td,arr=FT==='arr';
-  const L=ok?(FL[FT]||[]).filter(r=>!/(출발|도착)$/.test(r.s)||mm(r.e||r.t)>=nowM-10).filter(r=>mm(r.e||r.t)>=nowM-20).slice(0,4):[];
+  const L=ok?(FL[FT]||[]).filter(r=>!/(출발|도착)$/.test(r.s)||mm(r.e||r.t)>=nowM-10).filter(r=>mm(r.e||r.t)>=nowM-(/지연/.test(r.s)?120:20)).slice(0,4):[];
   const cls=s=>/결항|취소/.test(s)?' cx':/지연|변경|회항/.test(s)?' dl':'';
   const rows=L.length?L.map(r=>`<div class="fr"><span class="tm">${r.e&&r.e!==r.t?fm(r.e)+`<s>${fm(r.t)}</s>`:fm(r.t)}</span><span><b>${arr?'':'→ '}${esc(r.c||'')}${arr?' 출발':''}</b><small>${esc(r.a||'')} ${esc(r.f)}${!arr&&r.g?' · '+esc(r.g)+'번 게이트':''}</small></span><span class="fs${cls(r.s)}">${esc(r.s||'예정')}</span></div>`).join('')
     :`<p class="sh0">${ok?'앞으로 몇 시간 안에 '+(arr?'도착':'출발')+'하는 편이 없어요.':'제주공항 실시간 출발·도착 정보를 곧 여기에서 보여 드릴게요.'}</p>`;
