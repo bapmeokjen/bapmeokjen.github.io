@@ -44,7 +44,7 @@ button,input,select{font:inherit;color:inherit}
 header{background:var(--sea);color:#fff}
 header .wrap{padding-top:22px;padding-bottom:18px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
 header h1{font-size:clamp(32px,6vw,52px)}
-header h1 b{color:var(--acc);font-weight:400}
+header h1 b{color:var(--acc);font-weight:400}header h1 a.home{color:inherit;text-decoration:none}header h1 a.home:hover{opacity:.85}
 header p{margin:4px 0 0;opacity:.9}
 .wx{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:10px;font-size:14px}
 .wx .c{background:rgba(255,255,255,.14);border-radius:999px;padding:5px 12px;white-space:nowrap}
@@ -60,7 +60,7 @@ header a{color:#fff;font-weight:700}
 .hl .hp:hover{filter:brightness(1.08)}
 </style>
 <header><div class="wrap">
-  <div><h1>밥먹젠 <b>제주</b> 맛집 지도</h1><p id="sub">도민이 직접 먹고 쓴 제주 맛집</p><div id="wx" class="wx" hidden></div></div>
+  <div><h1><a class="home" href="/" title="처음 화면으로">밥먹젠 <b>제주</b> 맛집 지도</a></h1><p id="sub">도민이 직접 먹고 쓴 제주 맛집</p><div id="wx" class="wx" hidden></div></div>
   <nav class="hl" aria-label="바로가기"><span class="hps"><a class="hp" href="#stay">🏨 숙소</a><a class="hp" href="#car">🚗 렌터카</a><a class="hp" href="#play">🎡 놀거리</a></span><a href="https://blog.naver.com/hunterz12">밥먹젠 블로그 가기 →</a></nav>
 </div></header>
 
@@ -335,7 +335,7 @@ function showsHTML(){
   const md=x=>x.slice(5).replace('.','/').replace(/^0/,'').replace('/0','/');
   const ago=new Date(t-14*864e5),old=`${ago.getFullYear()}.${String(ago.getMonth()+1).padStart(2,'0')}.${String(ago.getDate()).padStart(2,'0')}`;
   const cl=v=>(v||'').replace(/\s*\[제주[^\]]*\]/g,'').trim();
-  const L=SH.filter(x=>x.to>=td).map(x=>({...x,n:cl(x.n),v:cl(x.v),lg:x.from<old})).sort((a,b)=>a.lg-b.lg||a.from.localeCompare(b.from)).slice(0,3);
+  const L=SH.filter(x=>x.to>=td).map(x=>({...x,n:cl(x.n),v:cl(x.v),lg:x.from<old})).sort((a,b)=>a.lg-b.lg||a.from.localeCompare(b.from)).slice(0,4);
   const rows=L.length?L.map(x=>`<a class="sh" href="https://search.naver.com/search.naver?query=${encodeURIComponent(x.n+' '+x.v)}" target="_blank" rel="noopener"><span class="dt">${x.from<=td?'공연 중<br>~'+md(x.to):md(x.from)+(x.to!==x.from?'<br>~'+md(x.to):'')}</span><span><b>${esc(x.n)}</b><small>${esc(x.v)}${x.g?' · '+esc(x.g):''}</small></span></a>`).join('')
     :'<p class="sh0">제주아트센터·문예회관 등 제주 공연 일정을 곧 여기에서 보여 드릴게요.</p>';
   return `<div class="shows"><div class="shh"><b>🎭 제주 공연 일정</b><span>${L.length?'가까운 순':'준비 중'}</span></div>${rows}${L.length?'<p class="src">출처: (재)예술경영지원센터 공연예술통합전산망(<a href="https://www.kopis.or.kr" target="_blank" rel="noopener">www.kopis.or.kr</a>)</p>':''}</div>`;
