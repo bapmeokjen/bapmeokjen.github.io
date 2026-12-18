@@ -13,7 +13,7 @@ BEFORE, AFTER = 30, 240  # 지금부터 30분 전 ~ 4시간 뒤 운항편
 
 def fetch(key, io, line, st, ed):
     p = {"serviceKey": key, "schAirCode": AIRPORT, "schIOType": io, "schLineType": line,
-         "schStTime": st, "schEdTime": ed, "type": "json", "numOfRows": 300, "pageNo": 1}
+         "schStTime": st, "schEdTime": ed, "type": "json"}
     req = urllib.request.Request(f"{API}?{urllib.parse.urlencode(p)}",
                                  headers={"User-Agent": "Mozilla/5.0 (bapmeokjen.github.io)"})
     try:
@@ -29,7 +29,7 @@ def fetch(key, io, line, st, ed):
     b = r.get("body", {}) if isinstance(r, dict) else {}
     it = b.get("items") or []
     if not it:  # 비어 있으면 무슨 응답이었는지 로그로 남김 (키는 가림)
-        print(f"[{io}/{line}] 빈 응답:", body[:400].replace(key, "***"))
+        print(f"[{io}/{line}] 빈 응답:", " ".join(body.split())[:400].replace(key, "***"))
     if isinstance(it, dict):
         it = it.get("item") or []
     if isinstance(it, dict):
