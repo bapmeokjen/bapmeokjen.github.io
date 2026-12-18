@@ -134,12 +134,7 @@ button.btn{background:none;font:inherit;font-weight:700;cursor:pointer}
 .sh b{display:block;font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sh small{display:block;color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .src{font-size:11.5px;color:var(--mute);margin:6px 0 0}.src a{color:inherit}
 .sh0{color:var(--mute);font-size:13.5px;line-height:1.6;margin:2px 0}
-.fl{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
-.flt{display:inline-flex;gap:4px}.flt button{border:1px solid var(--line);background:none;color:var(--mute);border-radius:999px;padding:3px 10px;font-size:12.5px;cursor:pointer;min-height:28px}.flt button.on{background:var(--ink);border-color:var(--ink);color:var(--card);font-weight:700}
-.fr{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 0;min-height:30px}
-.fr .tm{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}.fr .tm s{display:block;font-size:11px;font-weight:400;color:var(--mute)}
-.fr .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.fr b{font-weight:700}.fr small{color:var(--mute);font-size:12.5px;margin-left:6px}
-.fs{font-size:12px;border-radius:999px;padding:2px 8px;background:light-dark(#eef1f4,#2a2e33);color:var(--mute);white-space:nowrap}.fs.dl{background:light-dark(#fff1e2,#3a2a14);color:light-dark(#a34d00,#ffb26b);font-weight:700}.fs.cx{background:light-dark(#fde8e8,#3a1717);color:light-dark(#c0262d,#ff8a8a);font-weight:700}
+.fla{margin-top:10px;padding:9px 12px;border-radius:10px;background:light-dark(#eef5fa,#1b2a35);color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;display:flex;justify-content:space-between;gap:8px}.fla:hover{background:light-dark(#e0eef7,#22384a)}.fla span{color:var(--mute)}
 </style>
 <section class="top"><div class="wrap grid">
   <div>
@@ -256,7 +251,7 @@ const A={
 '봉개동':[33.455,126.600,'동부'],'삼화지구':[33.518,126.586,'동부'],'회천동':[33.470,126.628,'동부'],'조천':[33.510,126.660,'동부'],'함덕':[33.543,126.670,'동부'],
 '중문':[33.250,126.412,'서귀포'],'안덕면':[33.305,126.316,'서귀포'],'서귀포 시내':[33.250,126.563,'서귀포'],'효돈':[33.275,126.617,'서귀포']};
 const RG={'전체':'전체','시내':'제주시내','동부':'제주 동쪽','서부':'제주 서쪽','서귀포':'서귀포·중문'};
-let D=[],CATS=[],SH=[],VEN=[],selV=null,FL=null,FT='dep';
+let D=[],CATS=[],SH=[],VEN=[],selV=null;
 
 // spread pins sharing a neighbourhood
 function prep(){const seen={};
@@ -335,18 +330,6 @@ function filtered(){
   return r.sort((a,b)=>s==='v'?b.v-a.v:s==='r'?(b.r||0)-(a.r||0)||b.v-a.v:b.d.localeCompare(a.d));
 }
 
-function flightsHTML(){
-  const t=new Date(),td=`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
-  const nowM=t.getHours()*60+t.getMinutes(),mm=x=>x?+x.slice(0,2)*60+ +x.slice(2):0,fm=x=>x.slice(0,2)+':'+x.slice(2);
-  const ok=FL&&FL.date===td,arr=FT==='arr';
-  const L=ok?(FL[FT]||[]).filter(r=>!/(출발|도착)$/.test(r.s)||mm(r.e||r.t)>=nowM-10).filter(r=>mm(r.e||r.t)>=nowM-(/지연/.test(r.s)?120:20)).slice(0,3):[];
-  const cls=s=>/결항|취소/.test(s)?' cx':/지연|변경|회항/.test(s)?' dl':'';
-  const rows=L.length?L.map(r=>`<div class="fr"><span class="tm">${r.e&&r.e!==r.t?fm(r.e)+`<s>${fm(r.t)}</s>`:fm(r.t)}</span><span class="fn" title="${esc((r.a||'')+' '+r.f+(!arr&&r.g?' · '+r.g+'번 게이트':''))}"><b>${arr?'':'→ '}${esc(r.c||'')}</b><small>${esc(r.f)}</small></span><span class="fs${cls(r.s)}">${esc(r.s||'예정')}</span></div>`).join('')
-    :`<p class="sh0">${ok?'앞으로 몇 시간 안에 '+(arr?'도착':'출발')+'하는 편이 없어요.':'제주공항 실시간 출발·도착 정보를 곧 여기에서 보여 드릴게요.'}</p>`;
-  return `<div class="fl"><div class="shh"><b>✈️ 제주공항 ${arr?'도착':'출발'}</b><span class="flt"><button data-ft="dep" class="${arr?'':'on'}" aria-pressed="${!arr}">출발</button><button data-ft="arr" class="${arr?'on':''}" aria-pressed="${arr}">도착</button></span></div>${rows}${ok?`<p class="src">출처: 한국공항공사 · ${esc(FL.updated.slice(11))} 기준, 약 30분마다 갱신</p>`:''}</div>`;
-}
-function bindFl(el){el.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{FT=b.dataset.ft;const f=el.querySelector('.fl');if(f){f.outerHTML=flightsHTML();bindFl(el)}})}
-
 function showsHTML(){
   const t=new Date(),td=`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
   const md=x=>x.slice(5).replace('.','/').replace(/^0/,'').replace('/0','/');
@@ -381,7 +364,7 @@ function detail(){
     const mx=Math.max(1,D.length),cur=document.getElementById('rf').value;
     el.innerHTML=`<div class="rs"><div class="rsh"><b>밥먹젠 별점 분포</b><span>평균 ⭐ ${avg.toFixed(2)}</span></div><button class="rb rall${cur?'':' act'}" data-rf=""><span class="rl">전체</span><span class="rt"><i style="width:100%"></i></span><span class="rn">${D.length}</span></button>
     ${B.map(([l,n,k])=>`<button class="rb${cur===k?' act':''}" ${n?`data-rf="${k}"`:'disabled'}><span class="rl">${l}</span><span class="rt"><i style="width:${n/mx*100}%"></i></span><span class="rn">${n}</span></button>`).join('')}</div>`;
-    el.insertAdjacentHTML('beforeend',flightsHTML()+showsHTML());bindFl(el);
+    el.insertAdjacentHTML('beforeend','<a class="fla" href="m/airport.html">✈️ 제주공항 실시간 출도착 · 공항 근처 맛집 <span>→</span></a>'+showsHTML());
     el.querySelectorAll('.rb[data-rf]').forEach(b=>b.onclick=()=>{const f=document.getElementById('rf');f.value=f.value===b.dataset.rf?'':b.dataset.rf;all();if(f.value)document.getElementById('list').scrollIntoView({behavior:'smooth'})});
     return}
   const approx=(p.a==='제주시'||p.nw)&&!p.ex;
@@ -516,8 +499,6 @@ fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   {const q=new URLSearchParams(location.search).get('p'),k=q?D.findIndex(d=>d.p===q):-1;if(k>=0)setTimeout(()=>pick(k,false),300)}
   document.getElementById('upd').textContent=`조회수는 블로그 기준으로 매일 자동 갱신됩니다 · 마지막 갱신 ${j.updated}`;
 }).catch(()=>{document.getElementById('detail').innerHTML='<h2>잠시 후 다시 열어 주세요</h2><p class="desc">맛집 목록을 불러오지 못했습니다.</p>'});
-function loadFl(){fetch('flights.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;FL=j;const el=document.getElementById('detail'),f=el&&el.querySelector('.fl');if(f){f.outerHTML=flightsHTML();bindFl(el)}}).catch(()=>{})}
-loadFl();setInterval(loadFl,5*60e3);
 fetch('shows.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{SH=j.items||[];VEN=(j.venues||[]).filter(v=>v.lat);if(D.length){draw();if(sel==null)detail()}}).catch(()=>{});
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
