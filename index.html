@@ -233,7 +233,7 @@ footer{margin:28px 0 40px;font-size:13px;color:var(--mute);line-height:1.9}foote
   <ul id="list"></ul>
   <nav class="pager" id="pager" aria-label="목록 쪽"></nav>
   <div class="ad">광고 자리 · 목록 하단</div>
-  <footer><span id="upd"></span><br>밥먹젠 블로그 후기를 바탕으로 만든 제주 맛집 지도입니다.<br><a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="https://blog.naver.com/hunterz12">밥먹젠 블로그</a><br><span class="cr">© 2026 밥먹젠. 후기·별점·사진 및 사이트 구성의 무단 복제와 재배포를 금지합니다.</span></footer>
+  <footer><span id="upd"></span><br>밥먹젠 블로그 후기를 바탕으로 만든 제주 맛집 지도입니다.<br><a href="/m/">지역·종류별 맛집 모아보기</a> · <a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="https://blog.naver.com/hunterz12">밥먹젠 블로그</a><br><span class="cr">© 2026 밥먹젠. 후기·별점·사진 및 사이트 구성의 무단 복제와 재배포를 금지합니다.</span></footer>
 </main>
 
 <script>
@@ -492,6 +492,7 @@ const fitAll=()=>{fitFold();alignSide()};addEventListener('load',fitAll);if(docu
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   D=j.items.map((r,i)=>({i,n:r.n,a:r.a,c:r.c,t:r.t,v:r.v,d:r.d,p:r.posts[0],nw:!!r.new,ex:r.lat?[r.lat,r.lng]:null,r:r.r||0,ad:r.addr||'',pl:r.place||'',img:!!r.img,g:(A[r.a]||A['제주시'])[2]}));
   CATS=['전체',...new Set(D.map(d=>d.c))];prep();all();play();fitAll();if(window.__kready)kinit();
+  {const q=new URLSearchParams(location.search).get('p'),k=q?D.findIndex(d=>d.p===q):-1;if(k>=0)setTimeout(()=>pick(k,false),300)}
   document.getElementById('upd').textContent=`조회수는 블로그 기준으로 매일 자동 갱신됩니다 · 마지막 갱신 ${j.updated}`;
 }).catch(()=>{document.getElementById('detail').innerHTML='<h2>잠시 후 다시 열어 주세요</h2><p class="desc">맛집 목록을 불러오지 못했습니다.</p>'});
 fetch('shows.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{SH=j.items||[];VEN=(j.venues||[]).filter(v=>v.lat);if(D.length){draw();if(sel==null)detail()}}).catch(()=>{});
