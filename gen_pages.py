@@ -151,12 +151,12 @@ def build():
         mdesc = f"{desc} {kw} {len(L)}곳을 제주 도민 블로거 밥먹젠이 직접 먹고 매긴 별점순으로 정리했습니다. {top} 등."
         stay_url = stay.get(reg) if reg else None
         has_aff = bool(stay_url) or any(p["posts"][0] in hotel for p in L)
-        h = HEAD.format(title=esc(title), desc=esc(mdesc), url=url, img=f"{SITE}/og.png", css=CSS)
+        h = HEAD.format(title=esc(title), desc=esc(mdesc), url=url, img=f"{SITE}/og.png?v=20261220", css=CSS)
         h += '<p class="top"><a class="home" href="/">← 밥먹젠 제주 맛집 지도</a><a href="/m/">지역·종류별 모아보기</a></p>'
         if slug == "airport":
             title = f"제주공항 실시간 출발·도착 현황과 공항 근처 맛집 {len(L)}곳 - 밥먹젠"
             mdesc = f"제주공항 실시간 출발·도착 운항 현황(지연·결항)과 공항에서 차로 10분 거리 제주 도민 추천 맛집 {len(L)}곳. {top} 등."
-            h = HEAD.format(title=esc(title), desc=esc(mdesc), url=url, img=f"{SITE}/og.png", css=CSS)
+            h = HEAD.format(title=esc(title), desc=esc(mdesc), url=url, img=f"{SITE}/og.png?v=20261220", css=CSS)
             h += '<p class="top"><a class="home" href="/">← 밥먹젠 제주 맛집 지도</a><a href="/m/">지역·종류별 모아보기</a></p>'
             h += f'<h1>제주공항 실시간 출도착 · 공항 근처 맛집</h1><p class="lead">도착하자마자, 혹은 비행기 타기 전 남는 시간에 들르기 좋은 공항 근처 맛집 {len(L)}곳을 제주 도민 블로거 밥먹젠이 직접 먹고 매긴 별점 순서로 모았습니다.</p>'
             h += FLIGHT_BOARD
@@ -177,7 +177,7 @@ def build():
         keep.add(f"{slug}.html")
     # 목차 페이지
     h = HEAD.format(title="제주 맛집 지역·종류별 모아보기 - 밥먹젠", desc="제주시내, 애월, 함덕, 중문, 제주공항 근처 등 지역별·음식 종류별 제주 도민 맛집 모음.",
-                    url=f"{SITE}/m/", img=f"{SITE}/og.png", css=CSS)
+                    url=f"{SITE}/m/", img=f"{SITE}/og.png?v=20261220", css=CSS)
     h += '<p class="top"><a class="home" href="/">← 밥먹젠 제주 맛집 지도</a></p><h1>제주 맛집 지역·종류별 모아보기</h1>'
     h += '<p class="lead">제주 도민 블로거 밥먹젠이 직접 먹고 쓴 맛집을 지역과 음식 종류별로 묶었습니다.</p>'
     def group(title, keys):
