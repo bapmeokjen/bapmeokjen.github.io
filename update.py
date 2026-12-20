@@ -44,6 +44,8 @@ def new_item(p):
     t = re.sub(r"^\W+", "", p["title"])
     head, _, tail = t.partition(",")
     name = re.sub(r"^(제주시|제주|서귀포)\s+\S+동\s+|^(제주시|제주|서귀포)\s+", "", head).strip() or head
+    if " 맛집 " in name:  # "제주신화월드 맛집 성화정" → "성화정"
+        name = name.split(" 맛집 ", 1)[1].strip()
     return {"n": name, "a": "제주시", "c": "기타", "t": tail.strip() or t, "v": p["views"],
             "d": norm_date(p["date"]), "posts": [p["logNo"]], "new": True}
 
@@ -206,6 +208,48 @@ def geocode(items):
             print("위치를 찾지 못함:", q)
     return found
 
+# 제목·소개에 들어간 낱말로 음식 종류를 추정합니다 (앞에 있을수록 우선)
+CAT_WORDS = [("아시아·중식", "중식 중국 짬뽕 짜장 탕수육 마라 쌀국수 팟타이 베트남 태국 인도 커리"),
+             ("일식", "스시 초밥 오마카세 라멘 우동 돈카츠 이자카야 일식 사시미"),
+             ("카페·빵", "카페 커피 베이커리 빵 디저트 케이크 파티세리"),
+             ("뷔페", "뷔페"), ("술집", "술집 포차 펍 와인바 하이볼 맥주"),
+             ("고기", "흑돼지 고기 갈비 삼겹 오겹 숯불 한우 소고기 돼지 양고기 정육"),
+             ("해산물", "회 횟집 해산물 해물 고등어 갈치 전복 방어 물회 자리돔 조개"),
+             ("국수·면", "국수 냉면 칼국수 면 우동"),
+             ("양식·브런치", "브런치 파스타 피자 스테이크 버거 양식 이탈리안"),
+             ("패스트푸드", "맥도날드 버거킹 KFC 롯데리아 맘스터치")]
+
+
+def guess_cat(text):
+    for cat, words in CAT_WORDS:
+        if any(w in text for w in words.split()):
+            return cat
+    return "한식"
+
+
+def area_table():
+    try:
+        src = open("index.html", encoding="utf-8").read()
+        return {m[0]: (float(m[1]), float(m[2])) for m in re.findall(r"'([^']+)':\[([\d.]+),([\d.]+),'([^']+)'\]", src)}
+    except Exception:
+        return {}
+
+
+def auto_fill(items):
+    """새 글은 위치(가장 가까운 동네)와 제목 낱말로 지역·종류를 자동으로 채웁니다."""
+    A = area_table()
+    n = 0
+    for it in items:
+        if not it.get("new"):
+            continue
+        if it.get("lat") and A and it.get("a") == "제주시":
+            it["a"] = min(A, key=lambda k: (A[k][0] - it["lat"]) ** 2 + ((A[k][1] - it["lng"]) * 0.84) ** 2)
+            n += 1
+        if it.get("c") == "기타":
+            it["c"] = guess_cat(it["n"] + " " + it.get("t", ""))
+    return n
+
+
 def sync_count(n):
     """검색·공유 미리보기 문구(meta)의 맛집 수를 실제 개수로 맞춥니다."""
     try:
@@ -246,6 +290,7 @@ def main(files=None):
             data["ignore"].append(p["logNo"])
     rated = 0 if files else read_posts(data["items"])
     located = geocode(data["items"])
+    auto_fill(data["items"])
     photos = 0 if files else save_photos(data["items"])
     data["updated"] = datetime.datetime.now(KST).strftime("%Y.%m.%d %H:%M")
     json.dump(data, open("data.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
