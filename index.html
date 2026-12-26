@@ -459,7 +459,7 @@ function all(){
   draw();detail();list();picks();
 }
 function pickV(k){selV=k;sel=null;const v=VEN[k];view=v.lat<33.33?'sgp':'isl';all();if(KM)KM.panTo(LL(v.lat,v.lng));if(innerWidth<=820)document.getElementById('detail').scrollIntoView({behavior:'smooth',block:'start'})}
-function pick(i,scroll){sel=i;selV=null;const p=D[i];if(p.g==='서귀포'){if(view!=='sgp')view='isl'}else if(p.g!=='시내')view='isl';all();if(KM)KM.panTo(LL(p.lat,p.lng));if(scroll)document.querySelector('.top').scrollIntoView({behavior:'smooth'})}
+function pick(i,scroll){sel=i;selV=null;const p=D[i];if(window.bmjTrack&&pick.last!==i){pick.last=i;bmjTrack('bmj_place',{place_name:p.n,area:p.a||'',category:p.c||'',rating:p.r||0})}if(p.g==='서귀포'){if(view!=='sgp')view='isl'}else if(p.g!=='시내')view='isl';all();if(KM)KM.panTo(LL(p.lat,p.lng));if(scroll)document.querySelector('.top').scrollIntoView({behavior:'smooth'})}
 
 svg.addEventListener('click',e=>{const v=e.target.closest('.ven');if(v){pickV(+v.dataset.v);return}const c=e.target.closest('.pin');if(c)pick(+c.dataset.i,false)});
 document.getElementById('picks').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){pick(+b.dataset.i,false);if(innerWidth<=820)document.getElementById('detail').scrollIntoView({behavior:'smooth',block:'start'})}});
@@ -504,5 +504,6 @@ fetch('shows.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{SH=j.items||[]
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
+<script src="/track.js?v=1" defer></script>
 </body>
 </html>

@@ -172,7 +172,7 @@ def build():
         h += "<ol>" + "".join(card(p, hotel) for p in L) + "</ol>"
         h += '<div class="ad" aria-label="광고"></div>'
         h += f'<section class="more"><h2>다른 지역·종류 맛집</h2><div>{nav}</div></section>'
-        h += f'<footer>마지막 갱신 {esc(data.get("updated", today))} · <a href="/about.html">소개</a> · <a href="https://blog.naver.com/hunterz12">밥먹젠 블로그</a><br>© 2026 밥먹젠. 후기·별점·사진의 무단 복제와 재배포를 금지합니다.</footer></div></body></html>'
+        h += f'<footer>마지막 갱신 {esc(data.get("updated", today))} · <a href="/about.html">소개</a> · <a href="https://blog.naver.com/hunterz12">밥먹젠 블로그</a><br>© 2026 밥먹젠. 후기·별점·사진의 무단 복제와 재배포를 금지합니다.</footer></div><script src="/track.js?v=1" defer></script></body></html>'
         open(f"{OUT}/{slug}.html", "w", encoding="utf-8").write(h)
         keep.add(f"{slug}.html")
     # 목차 페이지
@@ -191,7 +191,7 @@ def build():
     h += group("📍 지역별 맛집", REG)
     h += '<div class="ad" aria-label="광고"></div>'
     h += group("🍽 종류별 맛집", {s for s, *_ in P} - REG)
-    h += f'<footer>마지막 갱신 {esc(data.get("updated", today))} · <a href="/">맛집 지도</a> · <a href="/about.html">소개</a> · <a href="https://blog.naver.com/hunterz12">밥먹젠 블로그</a></footer></div></body></html>'
+    h += f'<footer>마지막 갱신 {esc(data.get("updated", today))} · <a href="/">맛집 지도</a> · <a href="/about.html">소개</a> · <a href="https://blog.naver.com/hunterz12">밥먹젠 블로그</a></footer></div><script src="/track.js?v=1" defer></script></body></html>'
     open(f"{OUT}/index.html", "w", encoding="utf-8").write(h)
     keep.add("index.html")
     for f in os.listdir(OUT):  # 3곳 미만이 된 페이지는 지움
