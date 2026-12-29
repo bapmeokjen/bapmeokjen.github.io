@@ -59,19 +59,37 @@ def read_post(log_no):
     return parse_post(raw)
 
 def one_line(raw):
-    """글에 적은 '한줄평: …' 한 줄을 찾습니다. 같은 줄이 비어 있으면 바로 다음 줄을 씁니다."""
+    """글에 적은 '한줄평: …'을 찾습니다. 줄을 바꿔 썼으면 문장이 끝날 때까지 이어 붙입니다."""
     s = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", raw)
+    s = re.sub(r"\s+", " ", s)
     s = re.sub(r"(?i)</(?:p|div|li|h\d|td|blockquote)>|<br\s*/?>", "\n", s)
     s = html.unescape(re.sub(r"<[^>]+>", "", s))
     s = re.sub(r"[\u200b-\u200d\ufeff]", "", s)
-    lines = [x for x in (re.sub(r"\s+", " ", l).strip() for l in s.split("\n")) if x]
+    lines = [re.sub(r"\s+", " ", l).strip() for l in s.split("\n")]  # 빈 줄은 문단이 끝났다는 표시로 남김
+    clean = lambda t: t.strip(" >\"'“”‘’")
+    done = lambda t: bool(re.search(r"[.!?…~]$", clean(t)))
+    label = re.compile(r"^[^0-9A-Za-z가-힣]*(?:밥먹젠(?:의)?\s*)?한\s?줄\s?(?:총평|평)\s*(?:[:：]\s*(.*)|$)")
+    other = re.compile(r"^[^0-9A-Za-z가-힣\s>\"'“”‘’(\[]|[★☆]|평점|^\S{1,8}\s*[:：]")  # 소제목·별점·다른 항목
     for i, l in enumerate(lines):
-        m = re.match(r"^[^0-9A-Za-z가-힣]*(?:밥먹젠(?:의)?\s*)?한\s?줄\s?평\s*(?:[:：]\s*(.*)|$)", l)
+        m = label.match(l)
         if not m:
             continue
-        q = m.group(1) or (lines[i + 1] if i + 1 < len(lines) else "")
-        q = re.split(r"\s*(?:전체\s*)?평점\s*[:：]", q)[0].strip(" \"'“”‘’")
-        if 2 <= len(q) <= 100:
+        q, j = clean(m.group(1) or ""), i + 1
+        q = clean(re.split(r"\s*(?:전체\s*)?평점\s*[:：]", q)[0])
+        if not q:
+            while j < len(lines) and not lines[j]:
+                j += 1
+            if j >= len(lines) or other.search(lines[j]):
+                continue
+            q, j = clean(lines[j]), j + 1
+        if "★" in q or "☆" in q or len(q) < 2:
+            continue
+        full = q
+        while not done(full) and j < len(lines) and lines[j] and not other.search(lines[j]) and len(full) < 160:
+            full, j = full + " " + clean(lines[j]), j + 1
+        if done(full) and len(full) <= 160:
+            return full
+        if len(q) <= 160:
             return q
     return ""
 
