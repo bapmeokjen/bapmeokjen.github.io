@@ -75,7 +75,7 @@ ol{list-style:none;padding:0;margin:0;display:grid;gap:12px}
 li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 li img{width:120px;height:120px;object-fit:cover;border-radius:10px;background:var(--line)}
 li h2{font-size:18px;margin:0;line-height:1.3}li h2 span{font-size:14px;color:#e3262f;font-weight:800;margin-left:6px}
-.meta{color:var(--mute);font-size:13.5px;margin:2px 0}.t{margin:4px 0}.l{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;font-weight:700}
+.meta{color:var(--mute);font-size:13.5px;margin:2px 0}.t{margin:4px 0}.q{margin:6px 0 2px;font-size:17px;font-weight:700;line-height:1.45}.l{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;font-weight:700}
 .l a{color:light-dark(#a34d00,#ffb26b);text-decoration:none}
 .more{margin-top:28px}.more h2{font-size:18px}.more div{display:flex;flex-wrap:wrap;gap:8px}
 .more a{text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px}
@@ -132,6 +132,7 @@ def card(p, hotel):
     if post in hotel:
         links.append(f'<a href="{hotel[post][1]}" rel="sponsored noopener" target="_blank">{esc(hotel[post][0])} 객실 보기</a>')
     return (f'<li>{img}<div><h2>{esc(p["n"])}{r}</h2><p class="meta">{esc(p["a"])} · {esc(p["c"])} · {esc(p.get("addr", ""))}</p>'
+            + (f'<p class="q">“{esc(p["q"])}”</p>' if p.get("q") else "") +
             f'<p class="t">{esc(p["t"])}</p><p class="l">{"".join(links)}</p></div></li>')
 
 
