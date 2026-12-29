@@ -167,12 +167,6 @@ button.btn{background:none;font:inherit;font-weight:700;cursor:pointer}
 </style>
 <main class="wrap">
   <div class="ad">광고 자리 · 애드센스나 애드핏 승인 후 연결</div>
-  <section class="play" id="trip-all" aria-labelledby="tripH">
-    <div class="plh"><div><h2 id="tripH">✈️ 제주 여행 준비</h2><p>숙소·렌터카부터 밥먹젠 맛집과 묶어 가기 좋은 놀거리까지</p></div><p class="affn">📢 이 영역의 링크는 제휴 링크로, 이를 통해 예약하면 밥먹젠이 일정 수수료를 받습니다. 이용자의 결제 금액은 같습니다.</p></div>
-    <div class="trg" id="trip"></div>
-    <div class="plsub" id="play"><h3>🎡 제주 놀거리</h3><div class="pls"><a href="https://shop.pinit.you/go/aa2034ff3ae1" target="_blank" rel="sponsored noopener">투어·체험 더 보기 →</a><button class="pla" id="plPrev" aria-label="이전 놀거리">‹</button><button class="pla" id="plNext" aria-label="다음 놀거리">›</button></div></div>
-    <div class="plg" id="plg"></div>
-  </section>
   <div class="bar">
     <input id="q" type="search" placeholder="식당 이름이나 메뉴 검색 (예: 고기국수, 방어)" aria-label="검색">
     <select id="rf" aria-label="별점"><option value="">별점 전체</option><option value="4.8-9">⭐ 4.8 이상</option><option value="4.4-4.8">⭐ 4.4 ~ 4.7</option><option value="4-4.4">⭐ 4.0 ~ 4.3</option><option value="3.5-4">⭐ 3.5 ~ 3.9</option><option value="3-3.5">⭐ 3.0 ~ 3.4</option></select>
@@ -236,6 +230,12 @@ footer{margin:28px 0 40px;font-size:13px;color:var(--mute);line-height:1.9}foote
 </style>
   <ul id="list"></ul>
   <nav class="pager" id="pager" aria-label="목록 쪽"></nav>
+  <section class="play" id="trip-all" aria-labelledby="tripH">
+    <div class="plh"><div><h2 id="tripH">✈️ 제주 여행 준비</h2><p>숙소·렌터카부터 밥먹젠 맛집과 묶어 가기 좋은 놀거리까지</p></div><p class="affn">📢 이 영역의 링크는 제휴 링크로, 이를 통해 예약하면 밥먹젠이 일정 수수료를 받습니다. 이용자의 결제 금액은 같습니다.</p></div>
+    <div class="trg" id="trip"></div>
+    <div class="plsub" id="play"><h3>🎡 제주 놀거리</h3><div class="pls"><a href="https://shop.pinit.you/go/aa2034ff3ae1" target="_blank" rel="sponsored noopener">투어·체험 더 보기 →</a><button class="pla" id="plPrev" aria-label="이전 놀거리">‹</button><button class="pla" id="plNext" aria-label="다음 놀거리">›</button></div></div>
+    <div class="plg" id="plg"></div>
+  </section>
   <div class="ad">광고 자리 · 목록 하단</div>
   <footer><span id="upd"></span><br>밥먹젠 블로그 후기를 바탕으로 만든 제주 맛집 지도입니다.<br><a href="/m/">지역·종류별 맛집 모아보기</a> · <a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="https://blog.naver.com/hunterz12">밥먹젠 블로그</a><br><span class="cr">© 2026 밥먹젠. 후기·별점·사진 및 사이트 구성의 무단 복제와 재배포를 금지합니다.</span></footer>
 </main>
@@ -486,8 +486,8 @@ document.getElementById('rf').addEventListener('change',all);
 }
 // PC: 오른쪽 패널 윗선을 날씨 줄에 맞춤
 function alignSide(){const d=document.getElementById('detail');if(!d)return;d.style.marginTop='';if(innerWidth<=820)return;const w=document.getElementById('wx'),r=(w&&!w.hidden?w:document.getElementById('sub')).getBoundingClientRect();const off=d.getBoundingClientRect().top-r.top;if(off>0)d.style.marginTop=(-off)+'px'}
-// PC 첫 화면 아래에 '제주 여행 준비' 칸이 살짝 보이도록 지도 높이를 맞춤
-function fitFold(){const box=document.querySelector('.mapbox'),t=document.getElementById('trip-all');if(!box||!t)return;
+// PC 첫 화면 아래에 맛집 검색·목록이 살짝 보이도록 지도 높이를 맞춤
+function fitFold(){const box=document.querySelector('.mapbox'),t=document.querySelector('main .bar');if(!box||!t)return;
   const ms=[document.getElementById('kmap'),document.getElementById('map')];ms.forEach(m=>{if(m){m.style.height='';m.style.aspectRatio=''}});
   if(innerWidth<=820)return relay();const PEEK=130,cur=box.getBoundingClientRect().height,top=t.getBoundingClientRect().top+scrollY,over=top-(innerHeight-PEEK);
   if(over<=0)return relay();const h=Math.max(340,cur-over);ms.forEach(m=>{if(m){m.style.height=h+'px';m.style.aspectRatio='auto'}});relay()}
