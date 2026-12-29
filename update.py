@@ -58,8 +58,28 @@ def read_post(log_no):
     raw = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
     return parse_post(raw)
 
+def one_line(raw):
+    """글에 적은 '한줄평: …' 한 줄을 찾습니다. 같은 줄이 비어 있으면 바로 다음 줄을 씁니다."""
+    s = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", raw)
+    s = re.sub(r"(?i)</(?:p|div|li|h\d|td|blockquote)>|<br\s*/?>", "\n", s)
+    s = html.unescape(re.sub(r"<[^>]+>", "", s))
+    s = re.sub(r"[\u200b-\u200d\ufeff]", "", s)
+    lines = [x for x in (re.sub(r"\s+", " ", l).strip() for l in s.split("\n")) if x]
+    for i, l in enumerate(lines):
+        m = re.match(r"^[^0-9A-Za-z가-힣]*(?:밥먹젠(?:의)?\s*)?한\s?줄\s?평\s*(?:[:：]\s*(.*)|$)", l)
+        if not m:
+            continue
+        q = m.group(1) or (lines[i + 1] if i + 1 < len(lines) else "")
+        q = re.split(r"\s*(?:전체\s*)?평점\s*[:：]", q)[0].strip(" \"'“”‘’")
+        if 2 <= len(q) <= 100:
+            return q
+    return ""
+
 def parse_post(raw):
     out = {}
+    q = one_line(raw)
+    if q:
+        out["q"] = q
     text = html.unescape(re.sub(r"<[^>]+>", " ", raw))
     text = re.sub(r"\s+", " ", text)
     m = re.search(r"(?:전체\s*)?평점\s*[:：]?\s*\D{0,8}?(\d(?:\.\d{1,2})?)\s*/\s*5", text)
@@ -78,11 +98,12 @@ def parse_post(raw):
     return out
 
 def read_posts(items):
-    """별점이 없는 글은 매일, 모든 글은 일요일과 직접 실행할 때 다시 읽어 수정된 별점을 반영합니다."""
+    """별점이 없는 글과 최근 2주 글은 매일, 모든 글은 일요일과 직접 실행할 때 다시 읽어 수정된 별점을 반영합니다."""
     n = 0
     sunday = datetime.datetime.now(KST).weekday() == 6 or os.environ.get("FULL") == "1"  # 직접 실행하면 전체 다시 읽기
+    recent = (datetime.datetime.now(KST) - datetime.timedelta(days=14)).strftime("%Y.%m.%d")
     for it in items:
-        if "r" in it and not sunday:
+        if "r" in it and not sunday and it.get("d", "") < recent:
             continue
         got = {}
         for log_no in it["posts"]:
@@ -94,6 +115,10 @@ def read_posts(items):
             if got:
                 break
             time.sleep(0.5)
+        if got.get("q"):
+            it["q"] = got["q"]
+        elif "r" in got:  # 글은 제대로 읽었는데 한줄평이 없으면 지움
+            it.pop("q", None)
         if "r" in got:
             if it.get("r") != got["r"]:
                 n += 1
