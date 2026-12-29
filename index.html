@@ -100,7 +100,7 @@ header a{color:#fff;font-weight:700}
 .detail h2{font-size:30px}
 .meta{color:var(--mute);font-size:14px}
 .chip{display:inline-block;background:light-dark(#fff1e2,#3a2a18);color:light-dark(#a34d00,#ffb26b);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
-.desc{font-size:17px}
+.desc{font-size:17px}.oq{font-size:20px;font-weight:700;line-height:1.45;margin:0;padding-left:12px;border-left:4px solid var(--acc)}.oq+.desc{font-size:15px;color:var(--mute)}
 .rs{margin-top:0;display:flex;flex-direction:column;gap:3px}
 .rsh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:15px;margin-bottom:4px}.rsh span{color:var(--mute);font-size:14px}
 .rb{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em;align-items:center;gap:10px;background:none;border:0;padding:2px 0;text-align:left;font-size:14px;color:var(--ink);cursor:pointer;min-height:26px}
@@ -325,7 +325,7 @@ function draw(){
 
 function filtered(){
   const q=document.getElementById('q').value.trim().toLowerCase();
-  let r=D.filter(p=>(region==='전체'||p.g===region)&&(cat==='전체'||p.c===cat)&&(!q||(p.n+p.t+p.a+p.c).toLowerCase().includes(q)));
+  let r=D.filter(p=>(region==='전체'||p.g===region)&&(cat==='전체'||p.c===cat)&&(!q||(p.n+p.t+p.q+p.a+p.c).toLowerCase().includes(q)));
   const rf=document.getElementById('rf').value;if(rf==='none')r=r.filter(p=>!p.r);else if(rf){const[lo,hi]=rf.split('-').map(Number);r=r.filter(p=>p.r>=lo&&p.r<hi)}
   const s=document.getElementById('sort').value;
   return r.sort((a,b)=>s==='v'?b.v-a.v:s==='r'?(b.r||0)-(a.r||0)||b.v-a.v:b.d.localeCompare(a.d));
@@ -369,7 +369,7 @@ function detail(){
     el.querySelectorAll('.rb[data-rf]').forEach(b=>b.onclick=()=>{const f=document.getElementById('rf');f.value=f.value===b.dataset.rf?'':b.dataset.rf;all();if(f.value)document.getElementById('list').scrollIntoView({behavior:'smooth'})});
     return}
   const approx=(p.a==='제주시'||p.nw)&&!p.ex;
-  el.innerHTML=`<div><span class="chip">${esc(p.c)}</span>${p.r?` <span class="chip star">⭐ ${p.r.toFixed(1)} / 5.0</span>`:''}</div><h2>${esc(p.n)}</h2><p class="meta">${esc(p.a)} · ${esc(RG[p.g])} · 조회 ${p.v.toLocaleString()} · ${esc(p.d)}</p>${p.img?`<a class="ph" href="https://blog.naver.com/hunterz12/${esc(p.p)}"><img src="img/${esc(p.p)}.jpg" alt="${esc(p.n)} 블로그 후기 사진" loading="lazy" onerror="this.parentNode.remove()"></a>`:''}<p class="desc">${esc(p.t)}</p>${p.ad?`<p class="meta">${esc(p.ad)}</p>`:''}${approx?'<p class="warn">새로 올라온 글이라 위치와 종류를 아직 정리하지 못해 제주시 중심에 임시로 표시했습니다.</p>':''}
+  el.innerHTML=`<div><span class="chip">${esc(p.c)}</span>${p.r?` <span class="chip star">⭐ ${p.r.toFixed(1)} / 5.0</span>`:''}</div><h2>${esc(p.n)}</h2><p class="meta">${esc(p.a)} · ${esc(RG[p.g])} · 조회 ${p.v.toLocaleString()} · ${esc(p.d)}</p>${p.img?`<a class="ph" href="https://blog.naver.com/hunterz12/${esc(p.p)}"><img src="img/${esc(p.p)}.jpg" alt="${esc(p.n)} 블로그 후기 사진" loading="lazy" onerror="this.parentNode.remove()"></a>`:''}${p.q?`<p class="oq">“${esc(p.q)}”</p>`:''}<p class="desc">${esc(p.t)}</p>${p.ad?`<p class="meta">${esc(p.ad)}</p>`:''}${approx?'<p class="warn">새로 올라온 글이라 위치와 종류를 아직 정리하지 못해 제주시 중심에 임시로 표시했습니다.</p>':''}
   ${(()=>{const N=p.ex?D.filter(q=>q.ex&&q.i!==p.i).map(q=>({q,k:km(p.lat,p.lng,q.lat,q.lng)})).sort((a,b)=>a.k-b.k).slice(0,3):[];return N.length?`<p class="vh"><b>근처 밥먹젠 맛집</b></p><div class="vl">${N.map(({q,k})=>`<button class="vr" data-i="${q.i}"><b>${esc(q.n)}${q.r?` <span class="st">⭐ ${q.r.toFixed(1)}</span>`:''}</b><small>${k<1?Math.round(k*1000)+'m':k.toFixed(1)+'km'} · ${esc(q.c)}</small></button>`).join('')}</div>`:''})()}
   <div class="btns"><a class="btn main" href="https://blog.naver.com/hunterz12/${esc(p.p)}">블로그 후기 보기</a>${HOTEL[p.p]?`<a class="btn sub" href="${HOTEL[p.p][1]}" target="_blank" rel="sponsored noopener">${esc(HOTEL[p.p][0])} 객실 보기</a>`:`<a class="btn sub" href="${STAY[p.g]||STAY['시내']}" target="_blank" rel="sponsored noopener">근처 숙소 보기</a>`}<a class="btn sub" href="${p.pl?esc(p.pl):'https://map.kakao.com/link/search/'+encodeURIComponent(p.n)}">카카오맵 길찾기</a></div>
   <p class="affs">숙소 버튼('근처 숙소 보기', '객실 보기')은 제휴 링크로, 이를 통해 예약하면 밥먹젠이 일정 수수료를 받습니다. 이용자의 결제 금액은 같습니다.</p>
@@ -438,7 +438,7 @@ function list(){
     let b=`<button data-p="${PG-1}" ${PG?'':'disabled'} aria-label="이전 쪽">‹ 이전</button>`;
     for(let k=0;k<pages;k++){if(pages>7&&k>0&&k<pages-1&&Math.abs(k-PG)>1){if(k===1||k===pages-2)b+='<span>…</span>';continue}b+=`<button data-p="${k}" ${k===PG?'aria-current="page"':''}>${k+1}</button>`}
     pg.innerHTML=b+`<button data-p="${PG+1}" ${PG<pages-1?'':'disabled'} aria-label="다음 쪽">다음 ›</button>`}
-  document.getElementById('list').innerHTML=r.map(p=>`<li><button data-i="${p.i}" class="${sel===p.i?'on':''}"><span class="row"><strong>${esc(p.n)}</strong><span class="v">${p.r?`<b class="st">⭐ ${p.r.toFixed(1)}</b> · `:''}조회 ${p.v.toLocaleString()}</span></span><span class="meta">${esc(p.a)} · ${esc(p.c)}</span><span>${esc(p.t)}</span></button></li>`).join('');
+  document.getElementById('list').innerHTML=r.map(p=>`<li><button data-i="${p.i}" class="${sel===p.i?'on':''}"><span class="row"><strong>${esc(p.n)}</strong><span class="v">${p.r?`<b class="st">⭐ ${p.r.toFixed(1)}</b> · `:''}조회 ${p.v.toLocaleString()}</span></span><span class="meta">${esc(p.a)} · ${esc(p.c)}</span><span>${p.q?`“${esc(p.q)}”`:esc(p.t)}</span></button></li>`).join('');
   document.getElementById('sub').textContent=`도민이 직접 먹고 쓴 제주 맛집 ${D.length}곳`;
 }
 
@@ -450,7 +450,7 @@ function chips(id,items,cur,set){
 function picks(){
   const T=D.filter(p=>p.r>=4.8).sort((a,b)=>b.r-a.r||b.v-a.v);
   const N=[...D].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,4);
-  document.getElementById('picks').innerHTML=(T.length?`<div class="picks"><div class="pkh"><b>❤️ 밥먹젠이 꼽은 곳</b><span>별점 4.8 이상 ${T.length}곳</span></div><div class="pkg">${T.map(p=>`<button class="pk${sel===p.i?' on':''}" data-i="${p.i}"><span class="ps">★ ${p.r.toFixed(1)}</span><b>${esc(p.n)}</b><small>${esc(p.a)} · ${esc(p.c)}</small><span class="pt">${esc(p.t)}</span></button>`).join('')}</div></div>`:'')
+  document.getElementById('picks').innerHTML=(T.length?`<div class="picks"><div class="pkh"><b>❤️ 밥먹젠이 꼽은 곳</b><span>별점 4.8 이상 ${T.length}곳</span></div><div class="pkg">${T.map(p=>`<button class="pk${sel===p.i?' on':''}" data-i="${p.i}"><span class="ps">★ ${p.r.toFixed(1)}</span><b>${esc(p.n)}</b><small>${esc(p.a)} · ${esc(p.c)}</small><span class="pt">${p.q?`“${esc(p.q)}”`:esc(p.t)}</span></button>`).join('')}</div></div>`:'')
 ;
 }
 
@@ -496,7 +496,7 @@ function relay(){try{if(KM){KM.relayout();if(KZ!==ksz()&&sel==null&&selV==null)k
 addEventListener('resize',()=>{clearTimeout(fitFold.t);fitFold.t=setTimeout(()=>{fitFold();alignSide()},150)});
 const fitAll=()=>{fitFold();alignSide()};addEventListener('load',fitAll);if(document.fonts)document.fonts.ready.then(fitAll);
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
-  D=j.items.map((r,i)=>({i,n:r.n,a:r.a,c:r.c,t:r.t,v:r.v,d:r.d,p:r.posts[0],nw:!!r.new,ex:r.lat?[r.lat,r.lng]:null,r:r.r||0,ad:r.addr||'',pl:r.place||'',img:!!r.img,g:(A[r.a]||A['제주시'])[2]}));
+  D=j.items.map((r,i)=>({i,n:r.n,a:r.a,c:r.c,t:r.t,q:r.q||'',v:r.v,d:r.d,p:r.posts[0],nw:!!r.new,ex:r.lat?[r.lat,r.lng]:null,r:r.r||0,ad:r.addr||'',pl:r.place||'',img:!!r.img,g:(A[r.a]||A['제주시'])[2]}));
   CATS=['전체',...new Set(D.map(d=>d.c))];prep();all();play();fitAll();if(window.__kready)kinit();
   {const q=new URLSearchParams(location.search).get('p'),k=q?D.findIndex(d=>d.p===q):-1;if(k>=0)setTimeout(()=>pick(k,false),300)}
   document.getElementById('upd').textContent=`조회수는 블로그 기준으로 매일 자동 갱신됩니다 · 마지막 갱신 ${j.updated}`;
