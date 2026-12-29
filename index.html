@@ -268,12 +268,13 @@ let view='isl',sel=null,region='전체',cat='전체';
 const NS='http://www.w3.org/2000/svg';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-let KM=null,OV=[],KV=null;
+let KM=null,OV=[],KV=null,KZ='';
+const ksz=()=>{const e=document.getElementById('kmap');return e.clientWidth+'x'+e.clientHeight};
 const STAR='<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z"/></svg>';
 const starPts=(cx,cy,R)=>Array.from({length:10},(_,k)=>{const a=-Math.PI/2+k*Math.PI/5,r=k%2?R*.45:R;return (cx+r*Math.cos(a)).toFixed(2)+','+(cy+r*Math.sin(a)).toFixed(2)}).join(' ');
 const KEY='8df023602337dd65117a06bac2b3fcf2';
 const LL=(a,b)=>new kakao.maps.LatLng(a,b);
-function kview(){const b=new kakao.maps.LatLngBounds();if(view==='isl'){b.extend(LL(33.19,126.15));b.extend(LL(33.57,126.96))}else if(view==='sgp'){b.extend(LL(33.22,126.28));b.extend(LL(33.32,126.64))}else{b.extend(LL(33.465,126.465));b.extend(LL(33.52,126.585))}KM.setBounds(b,8,8,8,8);KV=view}
+function kview(){const pd=view==='isl'?0:8,b=new kakao.maps.LatLngBounds();if(view==='isl'){b.extend(LL(33.195,126.15));b.extend(LL(33.565,126.97))}else if(view==='sgp'){b.extend(LL(33.22,126.28));b.extend(LL(33.32,126.64))}else{b.extend(LL(33.465,126.465));b.extend(LL(33.52,126.585))}KM.setBounds(b,pd,pd,pd,pd);KV=view;KZ=ksz()}
 function kdraw(){
   if(KV!==view)kview();
   OV.forEach(o=>o.setMap(null));OV=[];
@@ -491,7 +492,7 @@ function fitFold(){const box=document.querySelector('.mapbox'),t=document.queryS
   const ms=[document.getElementById('kmap'),document.getElementById('map')];ms.forEach(m=>{if(m){m.style.height='';m.style.aspectRatio=''}});
   if(innerWidth<=820)return relay();const PEEK=130,cur=box.getBoundingClientRect().height,top=t.getBoundingClientRect().top+scrollY,over=top-(innerHeight-PEEK);
   if(over<=0)return relay();const h=Math.max(340,cur-over);ms.forEach(m=>{if(m){m.style.height=h+'px';m.style.aspectRatio='auto'}});relay()}
-function relay(){try{KM&&KM.relayout()}catch(e){}}
+function relay(){try{if(KM){KM.relayout();if(KZ!==ksz()&&sel==null&&selV==null)kview()}}catch(e){}}
 addEventListener('resize',()=>{clearTimeout(fitFold.t);fitFold.t=setTimeout(()=>{fitFold();alignSide()},150)});
 const fitAll=()=>{fitFold();alignSide()};addEventListener('load',fitAll);if(document.fonts)document.fonts.ready.then(fitAll);
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
